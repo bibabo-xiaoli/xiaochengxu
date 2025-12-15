@@ -1,0 +1,367 @@
+/** order-confirm.wxss **/
+
+/* 不覆盖全局 page 背景，页面主体用白色卡片风格，靠近 ui2 的确认订单视觉 */
+
+.order-confirm-root {
+  padding: 0 24rpx 180rpx;
+  background: #ffffff;
+}
+
+/* 顶部导航条 */
+.oc-nav-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 30;
+  padding: 0 24rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+}
+
+.oc-nav-back {
+  display: inline-flex;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(15, 23, 42, 0.7);
+  color: #ffffff;
+  font-size: 26rpx;
+}
+
+.oc-nav-back-icon {
+  font-size: 28rpx;
+  margin-right: 8rpx;
+}
+
+.oc-nav-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #111827;
+  margin-left: 24rpx;
+}
+
+.oc-content {
+  padding-bottom: 160rpx;
+}
+
+/* 顶部收货地址卡片（参考 ui2 view-checkout 地址块） */
+.oc-address-card {
+  margin-top: 24rpx;
+  padding: 24rpx 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.oc-address-card-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.oc-address-icon {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 999rpx;
+  background: #f3f4f6;
+  margin-right: 16rpx;
+}
+
+.oc-address-info {
+  flex: 1;
+}
+
+.oc-address-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 26rpx;
+  color: #111827;
+}
+
+.oc-address-name {
+  font-weight: 600;
+}
+
+.oc-address-phone {
+  margin-left: 16rpx;
+  color: #4b5563;
+}
+
+.oc-address-text {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #4b5563;
+}
+
+.oc-address-empty-title {
+  font-size: 26rpx;
+  color: #111827;
+}
+
+.oc-address-empty-sub {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #9ca3af;
+}
+
+.oc-address-arrow {
+  margin-left: 16rpx;
+  font-size: 26rpx;
+  color: #9ca3af;
+}
+
+/* 通用卡片区域 */
+.oc-section {
+  margin-top: 16rpx;
+  padding: 20rpx 20rpx 24rpx;
+}
+
+.oc-section-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 12rpx;
+}
+
+/* 商品信息卡片 */
+.oc-product {
+  margin-top: 4rpx;
+}
+
+.oc-product-main {
+  display: flex;
+}
+
+.oc-product-image {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 20rpx;
+}
+
+.oc-product-info {
+  flex: 1;
+  margin-left: 20rpx;
+}
+
+.oc-cart-list {
+  margin-top: 8rpx;
+}
+
+.oc-cart-item-row {
+  margin-top: 16rpx;
+  display: flex;
+}
+
+.oc-product-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.oc-product-meta {
+  margin-top: 12rpx;
+  display: flex;
+  flex-direction: column;
+  row-gap: 6rpx;
+  font-size: 24rpx;
+}
+
+.oc-product-price {
+  color: #ef4444;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.oc-product-stock {
+  color: #6b7280;
+}
+
+.oc-qty-row {
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.oc-qty-label {
+  font-size: 26rpx;
+  color: #374151;
+}
+
+.oc-qty-ctrl {
+  display: flex;
+  align-items: center;
+}
+
+.oc-qty-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 999rpx;
+  background: #f3f4f6;
+  text-align: center;
+  line-height: 56rpx;
+  font-size: 32rpx;
+  color: #4b5563;
+}
+
+.oc-qty-input {
+  width: 90rpx;
+  margin: 0 12rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #111827;
+}
+
+/* 配送方式行 */
+.oc-shipping-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.oc-shipping-label {
+  font-size: 26rpx;
+  color: #111827;
+}
+
+.oc-shipping-right {
+  display: flex;
+  align-items: center;
+}
+
+.oc-shipping-text {
+  font-size: 24rpx;
+  color: #4b5563;
+}
+
+.oc-shipping-arrow {
+  margin-left: 8rpx;
+  font-size: 24rpx;
+  color: #9ca3af;
+}
+
+/* 备注区域：左侧标题 + 右侧多行输入 */
+.oc-remark-row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.oc-remark-label {
+  font-size: 26rpx;
+  color: #111827;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.oc-remark {
+  flex: 1;
+  min-height: 120rpx;
+  padding: 16rpx;
+  box-sizing: border-box;
+  border-radius: 16rpx;
+  background: #f3f4f6;
+  font-size: 24rpx;
+  color: #374151;
+}
+
+/* 价格明细 */
+.oc-price-list {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #4b5563;
+}
+
+.oc-price-row {
+  margin-top: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.oc-price-label {
+  color: #4b5563;
+}
+
+.oc-price-value {
+  color: #4b5563;
+}
+
+.oc-price-row-total {
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 1px solid #e5e7eb;
+}
+
+.oc-price-total-label {
+  font-weight: 600;
+  color: #111827;
+}
+
+.oc-price-total-value {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #ef4444;
+}
+
+/* 空状态 */
+.oc-empty {
+  padding: 80rpx 24rpx;
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* 底部提交栏，参考 ui2 固定底栏样式 */
+.oc-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120rpx;
+  padding: 12rpx 24rpx 28rpx;
+  box-sizing: border-box;
+  background: #ffffff;
+  box-shadow: 0 -12rpx 32rpx rgba(15, 23, 42, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+
+.oc-bottom-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.oc-bottom-total-label {
+  font-size: 22rpx;
+  color: #6b7280;
+}
+
+.oc-bottom-total {
+  margin-top: 4rpx;
+}
+
+.oc-bottom-price {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #ef4444;
+}
+
+.oc-bottom-right {
+  display: flex;
+  align-items: center;
+}
+
+.oc-submit-btn {
+  padding: 18rpx 64rpx;
+  border-radius: 999rpx;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+}

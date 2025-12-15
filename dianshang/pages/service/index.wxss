@@ -1,0 +1,173 @@
+/** pages/service/index.wxss **/
+
+.page-root {
+  background: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navigation Bar */
+.svc-nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #ffffff;
+  /* border-bottom: 1rpx solid #f3f4f6; // Removed to match clean look in screenshot if any */
+}
+
+.svc-nav-content {
+  height: 88rpx; /* 标准导航栏高度 */
+  display: flex;
+  align-items: center;
+  padding: 0 32rpx;
+  position: relative;
+}
+
+.svc-nav-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  margin-left: -24rpx; /* Adjust for alignment */
+}
+
+.svc-nav-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.svc-nav-title {
+  font-size: 34rpx; /* standard nav title size */
+  font-weight: 600;
+  color: #000000;
+  margin-left: 4rpx;
+}
+
+/* Content */
+.svc-content {
+  flex: 1;
+  height: 0;
+}
+
+.svc-header {
+  padding: 48rpx 64rpx; /* Increased horizontal padding for buttons */
+  margin-top: 60rpx; /* Adjusted top margin */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.svc-avatar-box {
+  width: 140rpx; /* Slightly larger */
+  height: 140rpx;
+  background: #000000;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15); /* Softer shadow */
+}
+
+.svc-headset-icon {
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.svc-name {
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+  color: #000000;
+}
+
+.svc-time {
+  color: #9ca3af; /* text-gray-400 */
+  font-size: 26rpx;
+  margin-bottom: 64rpx;
+}
+
+.svc-btn-primary {
+  width: 100%;
+  background: #000000;
+  color: #ffffff;
+  padding: 26rpx 0;
+  margin-bottom: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  font-size: 30rpx;
+  border-radius: 4rpx; /* Sharp corners as per image */
+  font-weight: 500;
+  line-height: 1;
+}
+
+.svc-btn-outline {
+  width: 100%;
+  background: #ffffff;
+  color: #000000;
+  border: 2rpx solid #000000; /* Slightly thicker border */
+  padding: 24rpx 0; /* Adjust for border width to match total height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  font-size: 30rpx;
+  border-radius: 4rpx; /* Sharp corners */
+  font-weight: 500;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.svc-btn-icon-img {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+/* FAQ Section */
+.svc-faq-section {
+  padding: 0 48rpx;
+  margin-top: 48rpx;
+}
+
+.svc-faq-title {
+  font-weight: 600;
+  margin-bottom: 40rpx;
+  border-left: 8rpx solid #000000;
+  padding-left: 20rpx;
+  font-size: 30rpx;
+  color: #000000;
+  line-height: 1.2;
+  height: 36rpx; /* Fix height for bar alignment */
+  display: flex;
+  align-items: center;
+}
+
+.svc-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 40rpx; /* Increased gap */
+}
+
+.svc-faq-item {
+  border-bottom: 1rpx solid #f3f4f6;
+  padding-bottom: 32rpx;
+}
+
+.svc-q {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  margin-bottom: 12rpx;
+  color: #111827;
+}
+
+.svc-a {
+  display: block;
+  font-size: 24rpx;
+  color: #6b7280;
+  line-height: 1.6;
+}

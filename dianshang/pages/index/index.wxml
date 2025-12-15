@@ -1,0 +1,261 @@
+<!--index.wxml-->
+<view class="home-root page-root">
+  <view class="status-bar-placeholder" style="height: {{statusBarHeight}}px;"></view>
+
+  <!-- 首页顶部标题区域（按 ui2 首页风格，这里先不展示文案，只保留轮播和推荐商品） -->
+  <!-- 如需自定义标题，可取消注释并修改文案 -->
+  <!--
+  <view class="home-header">
+    <view class="home-title text-gradient">商城首页</view>
+    <view class="home-subtitle">为你推荐人气好物</view>
+  </view>
+  -->
+
+  <swiper
+    class="home-banner"
+    autoplay="true"
+    interval="3000"
+    circular="true"
+    indicator-dots="true"
+    indicator-color="rgba(255,255,255,0.4)"
+    indicator-active-color="#ffffff"
+  >
+    <block wx:for="{{banners}}" wx:key="id">
+      <swiper-item>
+        <view
+          class="banner-item"
+          bindtap="onBannerTap"
+          data-category="{{item.category}}"
+          data-link="{{item.link}}"
+          data-link-type="{{item.link_type}}"
+        >
+          <image class="banner-image" src="{{item.image}}" mode="aspectFill"></image>
+          <view class="banner-mask">
+            <view class="banner-title">{{item.title}}</view>
+          </view>
+        </view>
+      </swiper-item>
+    </block>
+  </swiper>
+
+  <!-- 首页服务条：顶部资质公示 + 三个服务标签（按 ui3 首页设计） -->
+  <view class="service-bar" wx:if="{{serviceNotice || (serviceTags && serviceTags.length)}}">
+    <view class="service-notice" wx:if="{{serviceNotice}}" bindtap="onServiceNoticeTap">
+      <text class="notice-icon">{{serviceNotice.icon || '📢'}}</text>
+      <text>{{serviceNotice.title}}</text>
+      <text class="notice-arrow">{{serviceNotice.description || '去了解 >'}}</text>
+    </view>
+
+    <view class="service-tags" wx:if="{{serviceTags && serviceTags.length}}">
+      <block wx:for="{{serviceTags}}" wx:key="id" wx:for-index="idx">
+        <view
+          class="service-tag"
+          bindtap="onServiceTagTap"
+          data-item="{{item}}"
+        >
+          <text class="tag-icon">{{item.icon}}</text>
+          <text>{{item.title}}</text>
+        </view>
+        <view
+          class="service-divider"
+          wx:if="{{idx < serviceTags.length - 1}}"
+        >|</view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 活动专区：使用分类树的前几个一级分类，按 ui3 活动专区样式展示 -->
+  <view class="activity-zone" wx:if="{{activityCategories && activityCategories.length}}">
+    <view class="section-title">
+      <view class="title-line"></view>
+      <text>活动专区</text>
+      <view class="title-line"></view>
+    </view>
+
+    <view class="category-grid">
+      <view
+        class="category-item"
+        wx:for="{{activityCategories}}"
+        wx:key="id"
+        bindtap="onActivityCategoryTap"
+        data-id="{{item.id}}"
+      >
+        <view class="category-content">
+          <text class="category-name">{{item.name}}</text>
+          <button class="category-btn">点击进入</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 活动主题专场标题 -->
+  <view
+    class="theme-section"
+    wx:if="{{(lifeSection && lifeSection.products && lifeSection.products.length) || (fashionSection && fashionSection.products && fashionSection.products.length)}}"
+  >
+    <view class="section-header-left">
+      <text class="theme-title">活动主题专场</text>
+    </view>
+  </view>
+
+	  <!-- 推荐商品区域：放在口碑生活专区之前，最多展示 3 个，每个商品展示两张图片 -->
+	  <view class="hot-section" wx:if="{{products && products.length}}">
+	    <view class="section-header">
+	      <view>
+	        <view class="section-title">🔥 热门推荐</view>
+	      </view>
+	    </view>
+
+	    <view class="hot-list">
+	      <block wx:for="{{products}}" wx:key="id">
+	        <view class="hot-card" bindtap="onProductTap" data-id="{{item.id}}">
+	          <view class="hot-card-images">
+	            <image class="hot-image" src="{{item.image}}" mode="aspectFill"></image>
+	            <image class="hot-image" src="{{item.image2 || item.image}}" mode="aspectFill"></image>
+	          </view>
+	          <view class="hot-card-info">
+	            <view class="hot-name">{{item.name}}</view>
+	            <!-- 商品简介：优先显示后台 products.description，没有则用一条默认文案 -->
+	            <view class="hot-desc">{{item.desc || '人气好物 · 精选推荐'}}</view>
+	            <view class="hot-meta">
+	              <view class="product-price-wrapper">
+	                <text class="price">¥{{item.finalPrice || item.price}}</text>
+	                <text wx:if="{{item.hasDiscount}}" class="price-original">¥{{item.originalPrice}}</text>
+	                <text wx:if="{{item.hasDiscount}}" class="badge discount-badge">惠</text>
+	              </view>
+	              <text class="hot-sales">已售 {{item.sales}}</text>
+	            </view>
+	          </view>
+	        </view>
+	      </block>
+	    </view>
+	  </view>
+
+  <!-- 口碑生活专区（使用真实商品数据） -->
+  <view
+    class="product-section"
+    wx:if="{{lifeSection && lifeSection.products && lifeSection.products.length}}"
+  >
+    <view class="section-header-center">
+      <text class="section-name">{{lifeSection.title || '口碑生活专区'}}</text>
+      <view class="section-desc">
+        {{lifeSection.subtitle || '人气好货限时秒杀'}}
+      </view>
+    </view>
+
+    <view class="product-grid">
+      <block wx:for="{{lifeSection.products}}" wx:key="id">
+        <view class="product-card" bindtap="onProductTap" data-id="{{item.id}}">
+          <view class="product-inner card">
+            <image class="product-image" src="{{item.image}}" mode="aspectFill"></image>
+            <view class="product-info">
+              <view class="product-name">{{item.name}}</view>
+              <view class="product-desc">精选活动好物</view>
+              <view class="product-meta">
+                <view class="product-price-wrapper">
+                  <text class="price">¥{{item.price}}</text>
+                </view>
+                <text class="product-sales">已售 {{item.sales}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 服饰专区（使用真实商品数据） -->
+  <view
+    class="product-section"
+    wx:if="{{fashionSection && fashionSection.products && fashionSection.products.length}}"
+  >
+    <view class="section-header-center">
+      <text class="section-name">{{fashionSection.title || '服饰专区'}}</text>
+      <view class="section-desc">
+        {{fashionSection.subtitle || '焕新你的衣橱'}}
+      </view>
+    </view>
+
+    <view class="product-grid">
+      <block wx:for="{{fashionSection.products}}" wx:key="id">
+        <view class="product-card" bindtap="onProductTap" data-id="{{item.id}}">
+          <view class="product-inner card">
+            <image class="product-image" src="{{item.image}}" mode="aspectFill"></image>
+            <view class="product-info">
+              <view class="product-name">{{item.name}}</view>
+              <view class="product-desc">严选穿搭好物</view>
+              <view class="product-meta">
+                <view class="product-price-wrapper">
+                  <text class="price">¥{{item.price}}</text>
+                </view>
+                <text class="product-sales">已售 {{item.sales}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 限时优惠专区（第三个固定分区，由后台 type=discount 的活动驱动） -->
+  <view
+    class="product-section"
+    wx:if="{{discountSection && discountSection.products && discountSection.products.length}}"
+  >
+    <view class="section-header-center">
+      <text class="section-name">{{discountSection.title || '限时优惠专区'}}</text>
+      <view class="section-desc">
+        {{discountSection.subtitle || '限时优惠，先到先得'}}
+      </view>
+    </view>
+
+    <view class="product-grid">
+      <block wx:for="{{discountSection.products}}" wx:key="id">
+        <view class="product-card" bindtap="onProductTap" data-id="{{item.id}}">
+          <view class="product-inner card">
+            <image class="product-image" src="{{item.image}}" mode="aspectFill"></image>
+            <view class="product-info">
+              <view class="product-name">{{item.name}}</view>
+              <view class="product-desc">限时优惠好物</view>
+              <view class="product-meta">
+                <view class="product-price-wrapper">
+                  <text class="price">¥{{item.price}}</text>
+                </view>
+                <text class="product-sales">已售 {{item.sales}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+	</view>
+
+<view class="tabbar">
+  <view class="tabbar-item tabbar-item-active" bindtap="goHome">
+    <view class="tabbar-icon tabbar-icon-active">
+      <image class="tabbar-icon-img" src="/assets/tabbar-home-active.svg" mode="aspectFit" />
+    </view>
+    <text>首页</text>
+  </view>
+  <view class="tabbar-item" bindtap="goToProductList">
+    <view class="tabbar-icon">
+      <image class="tabbar-icon-img" src="/assets/tabbar-category.svg" mode="aspectFit" />
+    </view>
+    <text>商品</text>
+  </view>
+  <view class="tabbar-item" bindtap="goToCart">
+    <view class="tabbar-icon">
+      <image class="tabbar-icon-img" src="/assets/tabbar-cart.svg" mode="aspectFit" />
+    </view>
+    <text>购物车</text>
+  </view>
+  <view class="tabbar-item" bindtap="goToProfile">
+    <view class="tabbar-icon">
+      <image class="tabbar-icon-img" src="/assets/tabbar-profile.svg" mode="aspectFit" />
+    </view>
+    <text>我的</text>
+  </view>
+</view>
+

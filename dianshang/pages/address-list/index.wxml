@@ -1,0 +1,72 @@
+<!-- address-list.wxml -->
+<view class="address-list-root page-root">
+  <view class="status-bar-placeholder" style="height: {{statusBarHeight}}px;"></view>
+
+  <!-- 导航栏 -->
+  <view class="al-nav-bar">
+    <view class="al-nav-left">
+      <view class="al-nav-back" bindtap="goBack">
+        <text class="al-nav-back-icon">←</text>
+      </view>
+      <text class="al-nav-title">地址管理</text>
+    </view>
+    <view class="al-nav-right" bindtap="onAddTap">
+      <text class="al-nav-action">添加</text>
+    </view>
+  </view>
+
+  <scroll-view class="al-scroll" scroll-y="true">
+    <view class="al-content">
+      <block wx:for="{{addresses}}" wx:key="id">
+	        <view class="al-card">
+          <!-- 默认标签 (绝对定位) -->
+          <view class="al-default-tag" wx:if="{{item.isDefault}}">默认</view>
+          
+	          <!-- 头部信息（在选择模式下点击整体可选择该地址） -->
+	          <view
+	            class="al-card-header"
+	            bindtap="onAddressTap"
+	            data-id="{{item.id}}"
+	            data-index="{{index}}"
+	          >
+            <text class="al-name">{{item.receiverName}}</text>
+            <text class="al-phone">{{item.receiverPhone}}</text>
+          </view>
+          
+	          <!-- 地址详情（同样支持点击选择） -->
+	          <view
+	            class="al-address-text"
+	            bindtap="onAddressTap"
+	            data-id="{{item.id}}"
+	            data-index="{{index}}"
+	          >
+            {{item.province}}{{item.city}}{{item.district}} {{item.detailAddress}}
+          </view>
+
+          <!-- 底部操作栏 -->
+          <view class="al-card-footer">
+            <view class="al-action-btn" bindtap="onEditTap" data-id="{{item.id}}">
+              <text class="al-icon">✎</text> 
+              <text>编辑</text>
+            </view>
+            <view class="al-action-btn al-text-red" bindtap="onDeleteTap" data-id="{{item.id}}">
+              <text class="al-icon">🗑</text>
+              <text>删除</text>
+            </view>
+          </view>
+        </view>
+      </block>
+      
+      <!-- 空状态 -->
+      <view wx:if="{{!isLoading && !addresses.length}}" class="al-empty">
+        <text>暂无收货地址</text>
+      </view>
+    </view>
+    <view style="height: 160rpx;"></view> <!-- 底部垫高 -->
+  </scroll-view>
+
+  <!-- 底部固定按钮 -->
+  <view class="al-bottom-fixed">
+    <button class="al-btn-new" bindtap="onAddTap">新建地址</button>
+  </view>
+</view>

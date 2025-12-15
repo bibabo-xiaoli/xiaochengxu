@@ -1,0 +1,73 @@
+<view class="page">
+  <!-- 顶部导航栏 -->
+  <view class="nav-bar" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-content">
+      <view class="back-btn" bindtap="goBack">
+        <text class="iconfont icon-arrow-left">←</text>
+      </view>
+      <text class="nav-title">申请退款</text>
+      <view class="placeholder"></view>
+    </view>
+  </view>
+
+  <!-- 占位 -->
+  <view style="height: {{statusBarHeight + 44}}px;"></view>
+
+  <!-- 退款表单 -->
+  <view class="form-container">
+    <!-- 退款金额 -->
+    <view class="form-item">
+      <text class="label">退款金额</text>
+      <view class="input-wrap">
+        <text class="unit">¥</text>
+        <input 
+          type="digit" 
+          class="input" 
+          value="{{refundAmount}}" 
+          bindinput="onAmountInput"
+          placeholder="请输入退款金额"
+        />
+      </view>
+      <text class="hint">最多可退 ¥{{maxAmount}}</text>
+    </view>
+
+    <!-- 退款原因选择 -->
+    <view class="form-item">
+      <text class="label">退款原因</text>
+      <picker mode="selector" range="{{reasonOptions}}" bindchange="onReasonPick">
+        <view class="picker-value {{selectedReasonIndex >= 0 ? '' : 'placeholder'}}">
+          {{selectedReasonIndex >= 0 ? reasonOptions[selectedReasonIndex] : '请选择退款原因'}}
+          <text class="arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 补充说明 -->
+    <view class="form-item">
+      <text class="label">补充说明（选填）</text>
+      <textarea 
+        class="textarea" 
+        value="{{reason}}" 
+        bindinput="onReasonInput"
+        placeholder="请详细描述退款原因，便于商家处理"
+        maxlength="200"
+      ></textarea>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-wrap">
+    <button class="submit-btn {{isSubmitting ? 'disabled' : ''}}" bindtap="onSubmit" disabled="{{isSubmitting}}">
+      {{isSubmitting ? '提交中...' : '提交申请'}}
+    </button>
+  </view>
+
+  <!-- 提示信息 -->
+  <view class="tips">
+    <text class="tips-title">温馨提示</text>
+    <text class="tips-item">1. 退款申请提交后，商家将在1-3个工作日内处理</text>
+    <text class="tips-item">2. 退款金额将原路返回至您的支付账户</text>
+    <text class="tips-item">3. 如有疑问，请联系客服</text>
+  </view>
+</view>
+

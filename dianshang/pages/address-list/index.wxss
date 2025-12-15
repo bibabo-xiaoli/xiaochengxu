@@ -1,0 +1,176 @@
+/** address-list.wxss **/
+
+.page-root {
+  background: #f9fafb; /* gray-50 */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navigation Bar */
+.al-nav-bar {
+	  display: flex;
+	  justify-content: space-between;
+	  align-items: center;
+	  padding: 0rpx 32rpx 24rpx; /* 顶部 padding 已为 0rpx */
+	  margin-top: -25rpx; /* 再上移 25rpx */
+	  background: #ffffff;
+	  border-bottom: 1rpx solid #f3f4f6;
+	  position: sticky;
+	  top: 0;
+	  z-index: 30;
+	}
+
+.al-nav-left {
+  display: flex;
+  align-items: center;
+}
+
+.al-nav-back {
+  padding: 16rpx;
+  margin-left: -16rpx;
+}
+
+.al-nav-back-icon {
+  font-size: 36rpx;
+  color: #111827;
+}
+
+.al-nav-title {
+  margin-left: 8rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #111827;
+}
+
+.al-nav-right {
+  padding: 16rpx;
+  margin-right: -16rpx;
+}
+
+.al-nav-action {
+  font-size: 28rpx;
+  color: #111827;
+}
+
+/* Content */
+.al-scroll {
+  flex: 1;
+  height: 0;
+}
+
+.al-content {
+  padding: 32rpx; /* p-4 */
+}
+
+/* Address Card */
+.al-card {
+  background: #ffffff;
+  border-radius: 16rpx; /* rounded-lg */
+  padding: 32rpx; /* p-4 */
+  margin-bottom: 24rpx; /* space-y-3 */
+  box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.05); /* shadow-sm */
+  position: relative;
+  overflow: hidden;
+}
+
+.al-default-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #000000; /* bg-black */
+  color: #ffffff; /* text-white */
+  font-size: 20rpx; /* text-[10px] */
+  padding: 4rpx 16rpx 8rpx 16rpx; /* px-2 py-1 */
+  border-bottom-left-radius: 8rpx; /* rounded-bl */
+}
+
+.al-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx; /* mb-2 */
+  padding-right: 60rpx; /* Space for default tag */
+}
+
+.al-name {
+  font-weight: 700; /* font-bold */
+  font-size: 32rpx;
+  color: #111827;
+}
+
+.al-phone {
+  font-size: 28rpx; /* text-sm */
+  font-weight: 500; /* font-medium */
+  color: #111827;
+}
+
+.al-address-text {
+  font-size: 28rpx; /* text-sm */
+  color: #4b5563; /* text-gray-600 */
+  line-height: 1.625; /* leading-relaxed */
+  padding-right: 64rpx; /* pr-8 */
+  margin-bottom: 24rpx;
+}
+
+.al-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 32rpx; /* gap-4 */
+  padding-top: 24rpx; /* pt-3 */
+  border-top: 1rpx solid #f9fafb; /* border-gray-50 */
+}
+
+.al-action-btn {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx; /* text-xs */
+  color: #9ca3af; /* text-gray-400 */
+}
+
+.al-icon {
+  margin-right: 8rpx;
+  font-size: 28rpx;
+}
+
+.al-action-btn:active {
+  color: #000000; /* hover:text-black */
+}
+
+.al-text-red:active {
+  color: #ef4444; /* hover:text-red-500 */
+}
+
+/* Empty State */
+.al-empty {
+  display: flex;
+  justify-content: center;
+  padding-top: 100rpx;
+  color: #9ca3af;
+  font-size: 28rpx;
+}
+
+/* Bottom Fixed Button */
+.al-bottom-fixed {
+  position: fixed;
+  bottom: 64rpx; /* bottom-8 (32px -> 64rpx) */
+  left: 0;
+  width: 100%;
+  padding: 0 32rpx; /* px-4 */
+  box-sizing: border-box;
+  z-index: 40;
+}
+
+.al-btn-new {
+  width: 100%;
+  background: #000000; /* bg-black */
+  color: #ffffff; /* text-white */
+  height: 96rpx; /* py-3 roughly */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx; /* text-sm */
+  font-weight: 700; /* font-bold */
+  text-transform: uppercase;
+  border-radius: 8rpx;
+}

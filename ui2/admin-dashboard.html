@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商城后台管理系统 UI 优化示例</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5', // Indigo 600
+                        secondary: '#64748b', // Slate 500
+                        success: '#10b981', // Emerald 500
+                        warning: '#f59e0b', // Amber 500
+                        danger: '#ef4444', // Red 500
+                        bg: '#f8fafc', // Slate 50
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .sidebar-item-active {
+            background: linear-gradient(90deg, rgba(79, 70, 229, 0.1) 0%, rgba(255,255,255,0) 100%);
+            border-left: 3px solid #4f46e5;
+            color: #4f46e5;
+        }
+        .sidebar-item:hover:not(.sidebar-item-active) {
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* 动画 */
+        .animate-fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            min-width: 300px;
+            padding: 16px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            animation: slideIn 0.3s ease-out forwards;
+            border-left: 4px solid;
+        }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        .toast.info { border-left-color: #4f46e5; }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-bg text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col z-20 shadow-sm transition-all duration-300" id="sidebar">
+        <div class="h-16 flex items-center px-6 border-b border-slate-100 cursor-pointer" onclick="window.location.reload()">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl mr-3 shadow-md shadow-indigo-200">M</div>
+            <span class="text-lg font-bold text-slate-800 tracking-tight">Mall Admin</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-4">
+            <div class="px-4 mb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">主要</div>
+            <nav class="space-y-1">
+                <a href="#" onclick="switchView('dashboard', this)" class="sidebar-item sidebar-item-active flex items-center px-6 py-3 text-slate-600 font-medium transition-colors">
+                    <i class="fa-solid fa-chart-line w-5 mr-3 text-center"></i>
+                    工作台
+                </a>
+                <a href="#" onclick="switchView('products', this)" class="sidebar-item flex items-center px-6 py-3 text-slate-600 font-medium transition-colors">
+                    <i class="fa-solid fa-box-open w-5 mr-3 text-center"></i>
+                    商品管理
+                </a>
+                <a href="#" onclick="switchView('categories', this)" class="sidebar-item flex items-center px-6 py-3 text-slate-600 font-medium transition-colors">
+                    <i class="fa-solid fa-tags w-5 mr-3 text-center"></i>
+                    商品分类
+                </a>
+                <a href="#" onclick="switchView('orders', this)" class="sidebar-item flex items-center px-6 py-3 text-slate-600 font-medium transition-colors">
+                    <i class="fa-solid fa-clipboard-list w-5 mr-3 text-center"></i>
+                    订单管理
+                    <span class="ml-auto bg-danger text-white text-[10px] px-2 py-0.5 rounded-full">3</span>
+                </a>
+                <a href="#" onclick="switchView('users', this)" class="sidebar-item flex items-center px-6 py-3 text-slate-600 font-medium transition-colors">
+                    <i class="fa-solid fa-users w-5 mr-3 text-center"></i>
+                    用户管理
+                </a>
+            </nav>
+
+            <div class="px-4 mt-8 mb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">营销 & 内容</div>
+            <nav class="space-y-1">
+                <a href="#" onclick="switchView('banners', this)" class="sidebar-item flex items-center px-6 py-3 text-slate-600 font-medium transition-colors">
+                    <i class="fa-regular fa-image w-5 mr-3 text-center"></i>
+                    轮播图管理
+                </a>
+            </nav>
+
+            <div class="px-4 mt-8 mb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">系统</div>
+            <nav class="space-y-1">
+                <a href="#" onclick="showToast('打开设置页面...', 'info')" class="sidebar-item flex items-center px-6 py-3 text-slate-600 font-medium transition-colors">
+                    <i class="fa-solid fa-gear w-5 mr-3 text-center"></i>
+                    设置
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="flex items-center p-2 rounded-lg bg-slate-50 border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors" onclick="showToast('查看个人资料', 'info')">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" class="w-8 h-8 rounded-full bg-white p-0.5 shadow-sm">
+                <div class="ml-3">
+                    <p class="text-sm font-semibold text-slate-700">Admin User</p>
+                    <p class="text-xs text-slate-500">超级管理员</p>
+                </div>
+                <button class="ml-auto text-slate-400 hover:text-slate-600" onclick="event.stopPropagation(); showToast('已退出登录', 'success')">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <!-- Header -->
+        <header class="h-16 glass-effect border-b border-slate-200 flex justify-between items-center px-8 z-10">
+            <div class="flex items-center text-slate-500 text-sm">
+                <span class="cursor-pointer hover:text-primary" onclick="switchView('dashboard', document.querySelectorAll('.sidebar-item')[0])">首页</span>
+                <span class="mx-2 text-slate-300">/</span>
+                <span class="font-medium text-slate-800" id="page-title">工作台</span>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="relative" onclick="showToast('暂无新通知', 'info')">
+                    <i class="fa-regular fa-bell text-slate-500 text-lg cursor-pointer hover:text-primary transition-colors"></i>
+                    <span class="absolute -top-1 -right-1 w-2 h-2 bg-danger rounded-full"></span>
+                </div>
+                <div class="h-8 w-px bg-slate-200 mx-2"></div>
+                <button class="text-sm font-medium text-primary hover:text-indigo-700" onclick="showToast('正在跳转到前台商城...', 'info')">查看前台商城</button>
+            </div>
+        </header>
+
+        <!-- View Area -->
+        <div class="flex-1 overflow-y-auto p-8" id="main-content">
+            
+            <!-- VIEW: Dashboard -->
+            <div id="view-dashboard" class="space-y-6 animate-fade-in">
+                <!-- ... (Dashboard content remains same) ... -->
+                 <div class="flex justify-between items-end">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">数据概览</h1>
+                        <p class="text-slate-500 mt-1 text-sm">欢迎回来，这里是今日的商城运营数据。</p>
+                    </div>
+                    <div class="flex bg-white rounded-lg p-1 border border-slate-200">
+                        <button class="px-3 py-1 text-xs font-medium bg-slate-100 text-slate-700 rounded" onclick="showToast('已切换到今日数据', 'info')">今日</button>
+                        <button class="px-3 py-1 text-xs font-medium text-slate-500 hover:text-slate-700" onclick="showToast('已切换到本周数据', 'info')">本周</button>
+                        <button class="px-3 py-1 text-xs font-medium text-slate-500 hover:text-slate-700" onclick="showToast('已切换到本月数据', 'info')">本月</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer" onclick="showToast('查看销售详情', 'info')">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-indigo-50 p-3 rounded-lg text-primary">
+                                <i class="fa-solid fa-yen-sign text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-success bg-emerald-50 px-2 py-1 rounded">+12.5%</span>
+                        </div>
+                        <h3 class="text-slate-500 text-sm font-medium">总销售额</h3>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">¥128,430</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer" onclick="showToast('查看订单列表', 'info')">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-blue-50 p-3 rounded-lg text-blue-500">
+                                <i class="fa-solid fa-bag-shopping text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-success bg-emerald-50 px-2 py-1 rounded">+5.2%</span>
+                        </div>
+                        <h3 class="text-slate-500 text-sm font-medium">订单总量</h3>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">1,432</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer" onclick="showToast('查看用户分析', 'info')">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-purple-50 p-3 rounded-lg text-purple-500">
+                                <i class="fa-solid fa-users text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-success bg-emerald-50 px-2 py-1 rounded">+8.1%</span>
+                        </div>
+                        <h3 class="text-slate-500 text-sm font-medium">新增用户</h3>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">8,234</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer" onclick="showToast('查看流量分析', 'info')">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-orange-50 p-3 rounded-lg text-orange-500">
+                                <i class="fa-solid fa-eye text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-danger bg-red-50 px-2 py-1 rounded">-2.4%</span>
+                        </div>
+                        <h3 class="text-slate-500 text-sm font-medium">今日访问</h3>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">45,211</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-slate-800">销售趋势</h3>
+                            <button class="text-slate-400 hover:text-primary" onclick="showToast('更多选项', 'info')"><i class="fa-solid fa-ellipsis"></i></button>
+                        </div>
+                        <div class="h-64 bg-slate-50 rounded-lg flex items-center justify-center p-2">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-slate-800">热销品类</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-primary mr-3"></span>
+                                    <span class="text-sm text-slate-600">数码电子</span>
+                                </div>
+                                <span class="text-sm font-medium text-slate-800">45%</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-blue-400 mr-3"></span>
+                                    <span class="text-sm text-slate-600">潮流服饰</span>
+                                </div>
+                                <span class="text-sm font-medium text-slate-800">32%</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <span class="w-2 h-2 rounded-full bg-warning mr-3"></span>
+                                    <span class="text-sm text-slate-600">居家生活</span>
+                                </div>
+                                <span class="text-sm font-medium text-slate-800">15%</span>
+                            </div>
+                            <div class="h-48 mt-6 flex items-center justify-center">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: Products -->
+            <div id="view-products" class="space-y-6 hidden animate-fade-in">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">商品管理</h1>
+                        <p class="text-slate-500 mt-1 text-sm">管理商城的商品库存、价格及上架状态。</p>
+                    </div>
+                    <button onclick="openModal('modal-add-product')" class="bg-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center shadow-md shadow-indigo-200 transition-all">
+                        <i class="fa-solid fa-plus mr-2"></i>新增商品
+                    </button>
+                </div>
+                <!-- (Existing Product Filter & Table) -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-wrap gap-4 items-center">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" placeholder="搜索商品名称、编号..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" onkeydown="if(event.key === 'Enter') showToast('正在搜索商品: ' + this.value, 'info')">
+                    </div>
+                    <select class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none focus:border-primary" onchange="showToast('筛选条件已更新', 'info')">
+                        <option>所有分类</option>
+                        <option>数码电子</option>
+                        <option>服饰</option>
+                    </select>
+                    <select class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 focus:outline-none focus:border-primary" onchange="showToast('筛选条件已更新', 'info')">
+                        <option>全部状态</option>
+                        <option>上架中</option>
+                        <option>已下架</option>
+                    </select>
+                    <button onclick="showToast('已重置筛选', 'info')" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-lg text-sm font-medium transition-colors">
+                        重置
+                    </button>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+                            <tr>
+                                <th class="px-6 py-4 w-16"><input type="checkbox" class="rounded border-slate-300 text-primary focus:ring-primary"></th>
+                                <th class="px-6 py-4">商品信息</th>
+                                <th class="px-6 py-4">价格/库存</th>
+                                <th class="px-6 py-4">销量</th>
+                                <th class="px-6 py-4">状态</th>
+                                <th class="px-6 py-4 text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50/50 transition-colors group">
+                                <td class="px-6 py-4"><input type="checkbox" class="rounded border-slate-300 text-primary focus:ring-primary"></td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center">
+                                        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&q=80" class="w-12 h-12 rounded-lg object-cover border border-slate-100 mr-3">
+                                        <div>
+                                            <p class="font-medium text-slate-800">高性能无线降噪耳机</p>
+                                            <p class="text-xs text-slate-400 mt-0.5">ID: 892312 • 数码</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <p class="font-medium text-slate-700">¥ 1,299.00</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">库存: 45 件</p>
+                                </td>
+                                <td class="px-6 py-4 text-slate-600">1,024</td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-success">上架中</span>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <button onclick="showToast('编辑商品: 892312', 'info')" class="text-primary hover:text-indigo-700 font-medium mr-3">编辑</button>
+                                    <button onclick="confirm('确定要删除该商品吗？') && showToast('商品已删除', 'success')" class="text-slate-400 hover:text-danger transition-colors">删除</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: Categories (商品分类) -->
+            <div id="view-categories" class="space-y-6 hidden animate-fade-in">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">商品分类</h1>
+                        <p class="text-slate-500 mt-1 text-sm">管理商品的多级分类结构。</p>
+                    </div>
+                    <button onclick="openModal('modal-add-category')" class="bg-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center shadow-md shadow-indigo-200 transition-all">
+                        <i class="fa-solid fa-plus mr-2"></i>新增分类
+                    </button>
+                </div>
+                <!-- (Existing Category Tree & Edit Form) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-1 bg-white p-4 rounded-xl shadow-sm border border-slate-100 h-[calc(100vh-200px)] overflow-y-auto">
+                        <div class="font-bold text-slate-800 mb-4 px-2">分类层级</div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between px-3 py-2 bg-indigo-50 text-primary rounded-lg font-medium cursor-pointer" onclick="showToast('已选择: 数码电子', 'info')">
+                                <div class="flex items-center">
+                                    <i class="fa-solid fa-angle-down mr-2 text-xs"></i>
+                                    <span>数码电子</span>
+                                </div>
+                                <span class="text-xs bg-white/50 px-2 py-0.5 rounded">12</span>
+                            </div>
+                            <div class="pl-6 space-y-1 mt-1">
+                                <div class="flex items-center justify-between px-3 py-2 hover:bg-slate-50 rounded-lg text-sm text-slate-600 cursor-pointer" onclick="showToast('已选择: 手机通讯', 'info')">
+                                    <span>手机通讯</span>
+                                    <i class="fa-solid fa-pen text-slate-300 hover:text-primary text-xs" onclick="event.stopPropagation(); showToast('编辑子分类', 'info')"></i>
+                                </div>
+                                <div class="flex items-center justify-between px-3 py-2 hover:bg-slate-50 rounded-lg text-sm text-slate-600 cursor-pointer" onclick="showToast('已选择: 电脑办公', 'info')">
+                                    <span>电脑办公</span>
+                                    <i class="fa-solid fa-pen text-slate-300 hover:text-primary text-xs" onclick="event.stopPropagation(); showToast('编辑子分类', 'info')"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between px-3 py-2 hover:bg-slate-50 rounded-lg font-medium text-slate-700 cursor-pointer mt-2" onclick="showToast('已选择: 潮流服饰', 'info')">
+                                <div class="flex items-center">
+                                    <i class="fa-solid fa-angle-right mr-2 text-xs text-slate-400"></i>
+                                    <span>潮流服饰</span>
+                                </div>
+                                <span class="text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-500">45</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                            <h3 class="font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">编辑分类: 数码电子</h3>
+                            <div class="grid grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-1">分类名称</label>
+                                        <input type="text" value="数码电子" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-1">排序权重</label>
+                                        <input type="number" value="100" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                    </div>
+                                    <div class="flex items-center pt-2">
+                                        <input type="checkbox" checked class="rounded border-slate-300 text-primary focus:ring-primary mr-2">
+                                        <span class="text-sm text-slate-700">启用分类</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">分类图标</label>
+                                    <div class="border-2 border-dashed border-slate-200 rounded-lg p-6 flex flex-col items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-colors cursor-pointer bg-slate-50 h-32" onclick="showToast('选择图片...', 'info')">
+                                        <i class="fa-solid fa-cloud-arrow-up text-2xl mb-2"></i>
+                                        <span class="text-xs">点击上传或拖拽图片</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6 flex justify-end space-x-3">
+                                <button onclick="showToast('操作已取消', 'info')" class="px-4 py-2 border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-slate-50">取消</button>
+                                <button onclick="showToast('分类更改已保存', 'success')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-indigo-700">保存更改</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: Banners (轮播图管理) -->
+            <div id="view-banners" class="space-y-6 hidden animate-fade-in">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">轮播图管理</h1>
+                        <p class="text-slate-500 mt-1 text-sm">配置小程序首页的轮播广告。</p>
+                    </div>
+                    <button onclick="openModal('modal-add-banner')" class="bg-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center shadow-md shadow-indigo-200 transition-all">
+                        <i class="fa-solid fa-plus mr-2"></i>添加轮播图
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Banner Items -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden group relative">
+                        <div class="h-40 bg-slate-100 relative overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors"></div>
+                            <span class="absolute top-2 left-2 bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full shadow-sm">显示中</span>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-slate-800">夏季新品促销</h3>
+                                <div class="flex space-x-2 text-slate-400">
+                                    <button onclick="showToast('编辑轮播图', 'info')" class="hover:text-primary" title="编辑"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="confirm('确定删除?') && showToast('已删除', 'success')" class="hover:text-danger" title="删除"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3">链接: /pages/product/detail?id=123</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-400">排序: 1</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" class="sr-only peer" checked onchange="showToast('状态已更新', 'info')">
+                                    <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: Orders (订单管理) -->
+            <div id="view-orders" class="space-y-6 hidden animate-fade-in">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">订单管理</h1>
+                        <p class="text-slate-500 mt-1 text-sm">查看和处理所有用户订单。</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="showToast('正在导出订单...', 'success')" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-slate-50">导出订单</button>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="border-b border-slate-200">
+                    <nav class="-mb-px flex space-x-8" id="order-tabs">
+                        <a href="#" onclick="switchOrderTab(this, 'orders-all')" class="order-tab order-tab-active border-primary text-primary whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm">全部订单</a>
+                        <a href="#" onclick="switchOrderTab(this, 'orders-unpaid')" class="order-tab border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm">待付款 <span class="bg-slate-100 text-slate-600 rounded-full px-2 py-0.5 text-xs ml-1">2</span></a>
+                        <a href="#" onclick="switchOrderTab(this, 'orders-unship')" class="order-tab border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm">待发货 <span class="bg-danger text-white rounded-full px-2 py-0.5 text-xs ml-1">3</span></a>
+                        <a href="#" onclick="switchOrderTab(this, 'orders-shipped')" class="order-tab border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm">已发货</a>
+                        <a href="#" onclick="switchOrderTab(this, 'orders-refund')" class="order-tab border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm">退款/售后</a>
+                    </nav>
+                </div>
+
+                <!-- Filter -->
+                <div class="flex space-x-4">
+                    <input type="text" placeholder="输入订单号或用户手机号" class="flex-1 max-w-xs px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary">
+                    <input type="date" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-500">
+                    <button onclick="showToast('搜索结果已更新', 'info')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-indigo-700">搜索</button>
+                </div>
+
+                <!-- Order List Container -->
+                <div id="order-lists-container" class="space-y-4">
+                    <!-- 1. All Orders -->
+                    <div id="orders-all" class="order-section animate-fade-in">
+                        <!-- Example Item: Unpaid -->
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-4">
+                            <div class="bg-slate-50 px-6 py-3 border-b border-slate-100 flex justify-between items-center text-sm text-slate-500">
+                                <div><span class="font-medium text-slate-700 mr-4">2023-11-25 09:15</span><span>订单号: 202311250042</span></div>
+                                <div class="flex items-center"><span class="mr-4">用户: 李四</span><span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-xs font-medium">待付款</span></div>
+                            </div>
+                            <div class="p-6 flex items-center justify-between">
+                                <div class="flex items-center space-x-4 flex-1">
+                                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&q=80" class="w-16 h-16 rounded-lg object-cover border border-slate-100">
+                                    <div><p class="font-medium text-slate-800 text-sm">运动跑鞋 Red</p><p class="text-xs text-slate-500 mt-1">红色 / 42码 x 1</p></div>
+                                </div>
+                                <div class="text-center px-8 border-l border-r border-slate-100"><p class="text-sm font-bold text-slate-800">¥599.00</p><p class="text-xs text-slate-400 mt-1">未支付</p></div>
+                                <div class="pl-8"><button class="block w-full text-slate-400 text-xs hover:text-slate-600">查看详情</button></div>
+                            </div>
+                        </div>
+                        <!-- Example Item: To Ship -->
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="bg-slate-50 px-6 py-3 border-b border-slate-100 flex justify-between items-center text-sm text-slate-500">
+                                <div><span class="font-medium text-slate-700 mr-4">2023-11-24 14:30</span><span>订单号: 202311240001</span></div>
+                                <div class="flex items-center"><span class="mr-4">用户: 张三</span><span class="bg-indigo-100 text-primary px-2 py-0.5 rounded text-xs font-medium">待发货</span></div>
+                            </div>
+                            <div class="p-6 flex items-center justify-between">
+                                <div class="flex items-center space-x-4 flex-1">
+                                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&q=80" class="w-16 h-16 rounded-lg object-cover border border-slate-100">
+                                    <div><p class="font-medium text-slate-800 text-sm">高性能无线降噪耳机</p><p class="text-xs text-slate-500 mt-1">白色 / 标准版 x 1</p></div>
+                                </div>
+                                <div class="text-center px-8 border-l border-r border-slate-100"><p class="text-sm font-bold text-slate-800">¥1,299.00</p><p class="text-xs text-slate-400 mt-1">在线支付</p></div>
+                                <div class="pl-8"><button onclick="showToast('发货成功!', 'success')" class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700 shadow-sm shadow-indigo-100">立即发货</button><button class="block w-full text-slate-400 text-xs mt-2 hover:text-slate-600">查看详情</button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Unpaid -->
+                    <div id="orders-unpaid" class="order-section hidden animate-fade-in">
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="bg-slate-50 px-6 py-3 border-b border-slate-100 flex justify-between items-center text-sm text-slate-500">
+                                <div><span class="font-medium text-slate-700 mr-4">2023-11-25 09:15</span><span>订单号: 202311250042</span></div>
+                                <div class="flex items-center"><span class="mr-4">用户: 李四</span><span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-xs font-medium">待付款</span></div>
+                            </div>
+                            <div class="p-6 flex items-center justify-between">
+                                <div class="flex items-center space-x-4 flex-1">
+                                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&q=80" class="w-16 h-16 rounded-lg object-cover border border-slate-100">
+                                    <div><p class="font-medium text-slate-800 text-sm">运动跑鞋 Red</p><p class="text-xs text-slate-500 mt-1">红色 / 42码 x 1</p></div>
+                                </div>
+                                <div class="text-center px-8 border-l border-r border-slate-100"><p class="text-sm font-bold text-slate-800">¥599.00</p><p class="text-xs text-slate-400 mt-1">未支付</p></div>
+                                <div class="pl-8"><button class="text-primary text-sm hover:text-indigo-700 mb-2 block">修改价格</button><button class="text-slate-400 text-xs hover:text-danger">取消订单</button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Unship -->
+                    <div id="orders-unship" class="order-section hidden animate-fade-in">
+                         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="bg-slate-50 px-6 py-3 border-b border-slate-100 flex justify-between items-center text-sm text-slate-500">
+                                <div><span class="font-medium text-slate-700 mr-4">2023-11-24 14:30</span><span>订单号: 202311240001</span></div>
+                                <div class="flex items-center"><span class="mr-4">用户: 张三</span><span class="bg-indigo-100 text-primary px-2 py-0.5 rounded text-xs font-medium">待发货</span></div>
+                            </div>
+                            <div class="p-6 flex items-center justify-between">
+                                <div class="flex items-center space-x-4 flex-1">
+                                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&q=80" class="w-16 h-16 rounded-lg object-cover border border-slate-100">
+                                    <div><p class="font-medium text-slate-800 text-sm">高性能无线降噪耳机</p><p class="text-xs text-slate-500 mt-1">白色 / 标准版 x 1</p></div>
+                                </div>
+                                <div class="text-center px-8 border-l border-r border-slate-100"><p class="text-sm font-bold text-slate-800">¥1,299.00</p><p class="text-xs text-slate-400 mt-1">在线支付</p></div>
+                                <div class="pl-8"><button onclick="showToast('发货成功!', 'success')" class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700 shadow-sm shadow-indigo-100">立即发货</button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Shipped -->
+                    <div id="orders-shipped" class="order-section hidden animate-fade-in">
+                         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="bg-slate-50 px-6 py-3 border-b border-slate-100 flex justify-between items-center text-sm text-slate-500">
+                                <div><span class="font-medium text-slate-700 mr-4">2023-11-23 10:20</span><span>订单号: 202311239982</span></div>
+                                <div class="flex items-center"><span class="mr-4">用户: 王五</span><span class="bg-green-100 text-success px-2 py-0.5 rounded text-xs font-medium">已发货</span></div>
+                            </div>
+                            <div class="p-6 flex items-center justify-between">
+                                <div class="flex items-center space-x-4 flex-1">
+                                    <img src="https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=100&q=80" class="w-16 h-16 rounded-lg object-cover border border-slate-100">
+                                    <div><p class="font-medium text-slate-800 text-sm">MacBook Pro 14</p><p class="text-xs text-slate-500 mt-1">深空灰 / 16G+512G x 1</p></div>
+                                </div>
+                                <div class="text-center px-8 border-l border-r border-slate-100"><p class="text-sm font-bold text-slate-800">¥14,999.00</p><p class="text-xs text-slate-400 mt-1">已支付</p></div>
+                                <div class="pl-8"><button class="border border-slate-200 px-4 py-2 rounded-lg text-sm hover:bg-slate-50 text-slate-600">查看物流</button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Refund -->
+                    <div id="orders-refund" class="order-section hidden animate-fade-in">
+                         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div class="bg-slate-50 px-6 py-3 border-b border-slate-100 flex justify-between items-center text-sm text-slate-500">
+                                <div><span class="font-medium text-slate-700 mr-4">2023-11-20 16:45</span><span>订单号: 202311205566</span></div>
+                                <div class="flex items-center"><span class="mr-4">用户: 赵六</span><span class="bg-orange-100 text-warning px-2 py-0.5 rounded text-xs font-medium">售后中</span></div>
+                            </div>
+                            <div class="p-6 flex items-center justify-between">
+                                <div class="flex items-center space-x-4 flex-1">
+                                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&q=80" class="w-16 h-16 rounded-lg object-cover border border-slate-100">
+                                    <div><p class="font-medium text-slate-800 text-sm">智能音箱 Home</p><p class="text-xs text-slate-500 mt-1">白色 x 1</p></div>
+                                </div>
+                                <div class="text-center px-8 border-l border-r border-slate-100"><p class="text-sm font-bold text-slate-800">¥299.00</p><p class="text-xs text-slate-400 mt-1">申请退款</p></div>
+                                <div class="pl-8"><button class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700 shadow-sm mr-2">处理</button><button class="text-slate-400 text-xs hover:text-slate-600">详情</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: Users (用户管理) -->
+            <div id="view-users" class="space-y-6 hidden animate-fade-in">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-800">用户管理</h1>
+                        <p class="text-slate-500 mt-1 text-sm">查看注册用户及消费情况。</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+                            <tr>
+                                <th class="px-6 py-4">用户</th>
+                                <th class="px-6 py-4">手机号</th>
+                                <th class="px-6 py-4">注册时间</th>
+                                <th class="px-6 py-4">消费金额</th>
+                                <th class="px-6 py-4">订单数</th>
+                                <th class="px-6 py-4 text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center">
+                                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-8 h-8 rounded-full bg-slate-100 mr-3">
+                                        <span class="font-medium text-slate-700">Felix User</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-slate-600">138****1234</td>
+                                <td class="px-6 py-4 text-slate-500">2023-10-12</td>
+                                <td class="px-6 py-4 font-medium text-slate-700">¥3,420.00</td>
+                                <td class="px-6 py-4 text-slate-600">5</td>
+                                <td class="px-6 py-4 text-right">
+                                    <button onclick="showToast('查看用户详情', 'info')" class="text-primary hover:text-indigo-700 text-sm">详情</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODALS -->
+    
+    <!-- Modal: Add Product -->
+    <div id="modal-add-product" class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center animate-fade-in">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800">新增商品</h3>
+                <button onclick="closeModal('modal-add-product')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">商品名称</label>
+                            <input type="text" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary" placeholder="输入商品名称">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">所属分类</label>
+                            <select class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary">
+                                <option>数码电子</option>
+                                <option>潮流服饰</option>
+                                <option>居家生活</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">价格 (¥)</label>
+                                <input type="number" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary" placeholder="0.00">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">库存</label>
+                                <input type="number" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                         <label class="block text-sm font-medium text-slate-700 mb-1">商品图片</label>
+                         <div class="border-2 border-dashed border-slate-200 rounded-lg h-48 flex flex-col items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-colors cursor-pointer bg-slate-50">
+                            <i class="fa-solid fa-image text-3xl mb-2"></i>
+                            <span class="text-xs">点击上传主图</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">商品描述</label>
+                    <textarea class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary h-24 resize-none" placeholder="输入商品详细描述..."></textarea>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-3">
+                <button onclick="closeModal('modal-add-product')" class="px-4 py-2 border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-white transition-colors">取消</button>
+                <button onclick="closeModal('modal-add-product'); showToast('商品添加成功', 'success')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-indigo-700 shadow-sm shadow-indigo-200">保存商品</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Category -->
+    <div id="modal-add-category" class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center animate-fade-in">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800">新增分类</h3>
+                <button onclick="closeModal('modal-add-category')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">分类名称</label>
+                    <input type="text" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary" placeholder="输入分类名称">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">上级分类</label>
+                    <select class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary">
+                        <option value="">无 (作为一级分类)</option>
+                        <option>数码电子</option>
+                        <option>潮流服饰</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">排序权重</label>
+                    <input type="number" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary" value="0">
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-3">
+                <button onclick="closeModal('modal-add-category')" class="px-4 py-2 border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-white transition-colors">取消</button>
+                <button onclick="closeModal('modal-add-category'); showToast('分类添加成功', 'success')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-indigo-700 shadow-sm shadow-indigo-200">确认添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Banner -->
+    <div id="modal-add-banner" class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center animate-fade-in">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800">添加轮播图</h3>
+                <button onclick="closeModal('modal-add-banner')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">轮播图标题</label>
+                    <input type="text" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary" placeholder="例如：夏季大促">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">上传图片</label>
+                    <div class="border-2 border-dashed border-slate-200 rounded-lg h-32 flex flex-col items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-colors cursor-pointer bg-slate-50">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl mb-1"></i>
+                        <span class="text-xs">选择图片</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">跳转链接</label>
+                    <input type="text" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary" placeholder="/pages/...">
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <span class="text-sm font-medium text-slate-700">立即启用</span>
+                     <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" value="" class="sr-only peer" checked>
+                        <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                    </label>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-3">
+                <button onclick="closeModal('modal-add-banner')" class="px-4 py-2 border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-white transition-colors">取消</button>
+                <button onclick="closeModal('modal-add-banner'); showToast('轮播图添加成功', 'success')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-indigo-700 shadow-sm shadow-indigo-200">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchView(viewName, el) {
+            // Update Sidebar
+            const items = document.querySelectorAll('.sidebar-item');
+            items.forEach(item => item.classList.remove('sidebar-item-active'));
+            el.classList.add('sidebar-item-active');
+
+            // Hide all views
+            const views = ['dashboard', 'products', 'categories', 'banners', 'orders', 'users'];
+            views.forEach(v => {
+                const element = document.getElementById('view-' + v);
+                if (element) element.classList.add('hidden');
+            });
+
+            // Show target view
+            const target = document.getElementById('view-' + viewName);
+            if (target) target.classList.remove('hidden');
+
+            // Update Title
+            const titles = {
+                'dashboard': '工作台',
+                'products': '商品管理',
+                'categories': '商品分类',
+                'banners': '轮播图管理',
+                'orders': '订单管理',
+                'users': '用户管理'
+            };
+            document.getElementById('page-title').innerText = titles[viewName] || '管理系统';
+        }
+
+        // Toast Function
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let icon = '';
+            if (type === 'success') icon = '<i class="fa-solid fa-check-circle text-success text-xl mr-3"></i>';
+            else if (type === 'error') icon = '<i class="fa-solid fa-times-circle text-danger text-xl mr-3"></i>';
+            else icon = '<i class="fa-solid fa-info-circle text-primary text-xl mr-3"></i>';
+            
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `${icon}<span class="font-medium text-slate-700">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-in forwards';
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Order Tabs Switcher
+        function switchOrderTab(el, sectionId) {
+            // Update Tab Styles
+            const tabs = document.querySelectorAll('.order-tab');
+            tabs.forEach(tab => {
+                tab.className = "order-tab border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm";
+            });
+            el.className = "order-tab order-tab-active border-primary text-primary whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm";
+
+            // Switch Content
+            const sections = document.querySelectorAll('.order-section');
+            sections.forEach(section => {
+                section.classList.add('hidden');
+            });
+            const target = document.getElementById(sectionId);
+            if (target) target.classList.remove('hidden');
+
+            showToast('切换列表: ' + el.innerText.split(' ')[0], 'info');
+        }
+
+        // Modal Functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.add('hidden');
+            }
+        }
+
+        // Chart.js Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sales Chart
+            const ctxSales = document.getElementById('salesChart').getContext('2d');
+            new Chart(ctxSales, {
+                type: 'line',
+                data: {
+                    labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                    datasets: [{
+                        label: '销售额 (¥)',
+                        data: [12000, 19000, 3000, 5000, 20000, 35000, 42000],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: '订单量',
+                        data: [120, 190, 30, 50, 200, 350, 420],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            grid: { display: false }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { display: false }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { usePointStyle: true }
+                        }
+                    }
+                }
+            });
+
+            // Category Chart
+            const ctxCategory = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctxCategory, {
+                type: 'doughnut',
+                data: {
+                    labels: ['数码电子', '潮流服饰', '居家生活', '其他'],
+                    datasets: [{
+                        data: [45, 32, 15, 8],
+                        backgroundColor: [
+                            '#4f46e5', // Primary
+                            '#60a5fa', // Blue 400
+                            '#f59e0b', // Amber 500
+                            '#cbd5e1'  // Slate 300
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { boxWidth: 12 }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

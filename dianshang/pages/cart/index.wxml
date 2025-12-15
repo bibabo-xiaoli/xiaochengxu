@@ -1,0 +1,128 @@
+<!-- cart.wxml -->
+<view class="cart-root page-root">
+  <!-- 状态栏占位，保持系统状态栏高度 -->
+  <view class="status-bar-placeholder" style="height: {{statusBarHeight}}px;"></view>
+
+  <!-- 顶部标题区域，对应 ui2 pt-[60px] px-3 pb-4 -->
+  <view class="cart-page-header">
+    <text class="cart-page-title">购物车</text>
+    <text class="cart-page-count">({{items.length}})</text>
+  </view>
+
+  <scroll-view class="cart-scroll" scroll-y="true" show-scrollbar="false">
+    <view class="cart-inner">
+      <view wx:if="{{!items.length}}" class="cart-empty">
+        <view class="cart-empty-icon-box">
+           <!-- SVG 模拟: shopping-cart -->
+           <text class="cart-empty-emoji">🛒</text>
+        </view>
+        <text class="cart-empty-text">购物车空空如也</text>
+        <view class="cart-empty-btn" bindtap="goHome">去逛逛</view>
+      </view>
+
+      <view wx:if="{{items.length}}" class="cart-list">
+        <block wx:for="{{items}}" wx:key="productId">
+          <view class="cart-item">
+            <!-- Checkbox -->
+              <view class="cart-checkbox" data-index="{{index}}" bindtap="onToggleItem">
+                <view class="cart-checkbox-inner {{item.checked ? 'checked' : ''}}">
+                  <text wx:if="{{item.checked}}" class="cart-checkbox-tick">✓</text>
+                </view>
+              </view>
+            
+            <!-- Image -->
+            <view class="cart-item-img-box">
+              <image class="cart-item-image" src="{{item.productImage}}" mode="aspectFill"></image>
+            </view>
+            
+            <!-- Info -->
+              <view class="cart-item-info">
+                <view class="cart-item-name">{{item.productName}}</view>
+              <view class="cart-item-row-bottom">
+                  <text class="cart-item-price">¥{{item.price}}</text>
+                
+                <!-- Stepper -->
+                  <view class="cart-qty-control">
+                  <view class="cart-qty-btn" data-index="{{index}}" bindtap="onQuantityMinus">-</view>
+                    <text class="cart-qty-text">{{item.quantity}}</text>
+                  <view class="cart-qty-btn" data-index="{{index}}" bindtap="onQuantityPlus">+</view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+
+      <!-- 猜你喜欢 推荐商品区域 -->
+      <view class="recommend-section" wx:if="{{recommendProducts && recommendProducts.length}}">
+        <view class="recommend-header">
+          <text class="recommend-title">猜你喜欢</text>
+        </view>
+        <view class="recommend-grid">
+          <block wx:for="{{recommendProducts}}" wx:key="id">
+            <view class="recommend-card" bindtap="onRecommendProductTap" data-id="{{item.id}}">
+              <image class="recommend-image" src="{{item.image}}" mode="aspectFill"></image>
+              <view class="recommend-info">
+                <view class="recommend-name">{{item.name}}</view>
+                <view class="recommend-meta">
+                  <text class="recommend-price">¥{{item.price}}</text>
+                  <text class="recommend-sales">已售 {{item.sales || 0}}</text>
+                </view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+    <!-- 底部垫高，防止被 tabbar 和 footer 遮挡 -->
+    <view style="height: 240rpx;"></view>
+  </scroll-view>
+
+  <!-- 底部结算栏 -->
+  <view class="cart-bottom-bar" wx:if="{{items.length}}">
+    <!-- 左侧：全选 -->
+    <view class="cart-bottom-left" bindtap="onToggleAll">
+        <view class="cart-checkbox-inner {{allChecked ? 'checked' : ''}}">
+          <text wx:if="{{allChecked}}" class="cart-checkbox-tick">✓</text>
+        </view>
+        <text class="cart-check-all-text">全选</text>
+      </view>
+
+    <!-- 右侧：合计 + 按钮 -->
+    <view class="cart-bottom-right">
+      <view class="cart-total-info">
+        <text class="cart-total-label">合计:</text>
+        <text class="cart-total-price">¥{{totalAmount}}</text>
+      </view>
+      <view class="cart-settle-btn" bindtap="onSettle">结算</view>
+    </view>
+  </view>
+
+  <!-- 底部导航 tabbar -->
+  <view class="tabbar">
+    <view class="tabbar-item" bindtap="goHome">
+      <view class="tabbar-icon">
+        <image class="tabbar-icon-img" src="/assets/tabbar-home.svg" mode="aspectFit" />
+      </view>
+      <text>首页</text>
+    </view>
+    <view class="tabbar-item" bindtap="goToProductList">
+      <view class="tabbar-icon">
+        <image class="tabbar-icon-img" src="/assets/tabbar-category.svg" mode="aspectFit" />
+      </view>
+      <text>商品</text>
+    </view>
+    <view class="tabbar-item tabbar-item-active" bindtap="goToCart">
+      <view class="tabbar-icon tabbar-icon-active">
+        <image class="tabbar-icon-img" src="/assets/tabbar-cart-active.svg" mode="aspectFit" />
+      </view>
+      <text>购物车</text>
+    </view>
+    <view class="tabbar-item" bindtap="goToProfile">
+      <view class="tabbar-icon">
+        <image class="tabbar-icon-img" src="/assets/tabbar-profile.svg" mode="aspectFit" />
+      </view>
+      <text>我的</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,23 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/index",
+    "pages/product-list/index",
+    "pages/product-detail/index",
+    "pages/cart/index",
+    "pages/order-confirm/index",
+    "pages/order-list/index",
+    "pages/order-detail/index",
+    "pages/address-list/index",
+    "pages/address-edit/index",
+    "pages/profile/index",
+    "pages/service/index",
+    "pages/refund-apply/index"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom",
+    "backgroundColor": "#f5f7fa"
+  },
+  "style": "v2"
+}

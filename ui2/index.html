@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微信小程序电商模拟</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 模拟手机边框和尺寸 */
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            border: 12px solid #1a1a1a; /* 模拟边框 */
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+            background-color: #f5f5f5;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            margin: 20px auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* 隐藏滚动条 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 胶囊按钮模拟 */
+        .capsule-btn {
+            position: absolute;
+            top: 48px; /* 避开状态栏区域，虽然不显示内容但要有位置 */
+            right: 16px;
+            width: 87px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-evenly;
+            z-index: 50;
+            backdrop-filter: blur(5px);
+        }
+        .capsule-line {
+            width: 1px;
+            height: 18px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 页面切换动画 */
+        .page-section {
+            display: none;
+            height: 100%;
+            width: 100%;
+            overflow-y: auto;
+            padding-bottom: 60px; /* 底部导航栏高度 */
+            background-color: #f7f8fa;
+        }
+        /* 详情页等子页面不需要底部导航栏padding，但可能需要底部操作栏padding */
+        .sub-page {
+            padding-bottom: 80px; /* 底部操作栏高度 */
+            z-index: 40; /* 覆盖在主tab页面之上 */
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: #f5f5f5;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0.9; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* 轮播图 */
+        .carousel-slide {
+            transition: transform 0.5s ease-in-out;
+        }
+
+        /* 侧边栏选中样式 */
+        .category-item.active {
+            background-color: #fff;
+            color: #e02433;
+            font-weight: 600;
+            position: relative;
+        }
+        .category-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 16px;
+            background-color: #e02433;
+            border-radius: 0 2px 2px 0;
+        }
+        .category-sidebar-bg {
+            background-color: #f7f8fa;
+        }
+    </style>
+</head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center">
+
+    <div class="phone-frame">
+        <!-- 胶囊按钮 (始终显示) -->
+        <div class="capsule-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                <circle cx="8" cy="8" r="1"/> <!-- 模拟更多 -->
+                <path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/> 
+            </svg>
+            <div class="capsule-line"></div>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zm2.12-10.88a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.82 6.18a.75.75 0 1 1 1.06-1.06l1.59 1.59 2.65-2.65z"/>
+                <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+        </div>
+
+        <!-- ================= 首页 (Home) ================= -->
+        <div id="view-home" class="page-section active no-scrollbar">
+            <!-- 轮播图区域 -->
+            <div class="relative w-full h-48 overflow-hidden group" id="carousel-container">
+                <div class="flex h-full transition-transform duration-500" id="carousel-track">
+                    <!-- 这里的图片由JS生成 -->
+                </div>
+                <!-- 指示点 -->
+                <div class="absolute bottom-2 left-0 right-0 flex justify-center space-x-2" id="carousel-dots"></div>
+            </div>
+
+            <!-- 推荐商品 -->
+            <div class="p-4">
+                <h2 class="text-lg font-bold mb-3 text-gray-800">🔥 热门推荐</h2>
+                <div class="grid grid-cols-2 gap-3" id="recommend-list">
+                    <!-- 商品列表由JS生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 商品分类页 (Category) ================= -->
+        <div id="view-category" class="page-section no-scrollbar">
+            <div class="flex h-full pt-[88px]"> <!-- 避开顶部胶囊 -->
+                <!-- 左侧边栏 -->
+                <div class="w-24 bg-gray-100 h-full overflow-y-auto no-scrollbar flex-shrink-0" id="category-sidebar">
+                    <!-- 分类列表由JS生成 -->
+                </div>
+
+                <!-- 右侧商品区 -->
+                <div class="flex-1 h-full overflow-y-auto no-scrollbar p-3 bg-white" id="category-content">
+                    <div class="text-sm text-gray-500 mb-2" id="current-category-title">请选择分类</div>
+                    <div class="grid grid-cols-2 gap-3" id="category-products">
+                        <!-- 分类商品由JS生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 购物车页面 (Cart) ================= -->
+        <div id="view-cart" class="page-section no-scrollbar">
+            <div class="pt-[60px] px-3 pb-4">
+                <h1 class="text-xl font-bold mb-4 px-1">购物车 <span class="text-sm font-normal text-gray-500" id="cart-count">(0)</span></h1>
+                
+                <div id="cart-items" class="space-y-3">
+                    <!-- 购物车为空 -->
+                    <div class="flex flex-col items-center justify-center py-20 text-gray-400" id="cart-empty">
+                        <svg class="w-16 h-16 mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <p>购物车空空如也</p>
+                        <button onclick="switchTab('home')" class="mt-4 px-6 py-2 bg-red-500 text-white rounded-full text-sm">去逛逛</button>
+                    </div>
+                    <!-- 列表由JS生成 -->
+                </div>
+            </div>
+            
+            <!-- 底部结算栏 (当购物车不为空时显示) -->
+            <div class="absolute bottom-[60px] left-0 w-full bg-white border-t border-gray-200 p-3 flex justify-between items-center hidden" id="cart-footer">
+                <div class="flex items-center">
+                    <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-red-500 focus:ring-red-500 mr-2" id="select-all" onchange="toggleSelectAll()">
+                    <span class="text-sm text-gray-600">全选</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="mr-3 text-right">
+                        <span class="text-xs text-gray-500">合计:</span>
+                        <span class="text-lg font-bold text-red-500">¥<span id="cart-total">0.00</span></span>
+                    </div>
+                    <button class="bg-red-500 text-white px-6 py-2 rounded-full text-sm font-medium" onclick="openCheckout()">结算</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 我的页面 (Profile) ================= -->
+        <div id="view-profile" class="page-section no-scrollbar">
+            <!-- 顶部背景 -->
+            <div class="bg-gradient-to-r from-red-500 to-pink-500 h-48 p-6 pt-20 text-white flex items-center">
+                <div class="w-16 h-16 rounded-full bg-white p-1 overflow-hidden shadow-lg mr-4">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar" class="w-full h-full object-cover rounded-full">
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">微信用户_8823</h1>
+                    <p class="text-sm opacity-90 mt-1">138****1234</p>
+                </div>
+            </div>
+
+            <!-- 订单入口 -->
+            <div class="m-3 mt-[-30px] bg-white rounded-xl shadow-sm p-4 relative z-10">
+                <div class="flex justify-between items-center mb-4 border-b pb-2 border-gray-100" onclick="openOrderList('all')">
+                    <span class="font-bold text-gray-800">我的订单</span>
+                    <span class="text-xs text-gray-400 flex items-center">全部订单 <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></span>
+                </div>
+                <div class="flex justify-between text-center">
+                    <div class="flex flex-col items-center space-y-2 cursor-pointer" onclick="openOrderList('pending')">
+                        <div class="text-2xl">📦</div>
+                        <span class="text-xs text-gray-600">待付款</span>
+                    </div>
+                    <div class="flex flex-col items-center space-y-2 cursor-pointer" onclick="openOrderList('shipping')">
+                        <div class="text-2xl">🚚</div>
+                        <span class="text-xs text-gray-600">待发货</span>
+                    </div>
+                    <div class="flex flex-col items-center space-y-2 cursor-pointer" onclick="openOrderList('receiving')">
+                        <div class="text-2xl">🎁</div>
+                        <span class="text-xs text-gray-600">待收货</span>
+                    </div>
+                    <div class="flex flex-col items-center space-y-2 cursor-pointer" onclick="openOrderList('comment')">
+                        <div class="text-2xl">💬</div>
+                        <span class="text-xs text-gray-600">待评价</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 常用功能 -->
+            <div class="m-3 bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-gray-50 flex justify-between items-center active:bg-gray-50 cursor-pointer">
+                    <div class="flex items-center">
+                        <span class="mr-3 text-lg">🎟️</span>
+                        <span class="text-sm text-gray-700">优惠券</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </div>
+                <div class="p-4 border-b border-gray-50 flex justify-between items-center active:bg-gray-50 cursor-pointer">
+                    <div class="flex items-center">
+                        <span class="mr-3 text-lg">📍</span>
+                        <span class="text-sm text-gray-700">收货地址</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </div>
+                <div class="p-4 flex justify-between items-center active:bg-gray-50 cursor-pointer">
+                    <div class="flex items-center">
+                        <span class="mr-3 text-lg">🎧</span>
+                        <span class="text-sm text-gray-700">联系客服</span>
+                    </div>
+                    <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 子页面：商品详情页 (Product Detail) ================= -->
+        <div id="view-product-detail" class="page-section sub-page no-scrollbar hidden">
+            <div class="absolute top-12 left-4 z-50 bg-black/30 rounded-full p-2 cursor-pointer backdrop-blur-sm" onclick="closeSubPage('view-product-detail')">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </div>
+            
+            <div class="relative h-[375px] bg-gray-200">
+                <img id="detail-img" src="" class="w-full h-full object-cover" alt="Detail">
+            </div>
+            
+            <div class="bg-white p-4 -mt-4 rounded-t-2xl relative z-10">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-2xl font-bold text-red-500">¥<span id="detail-price">0.00</span></span>
+                    <span class="text-xs text-gray-400 mb-1" id="detail-sales">销量 0</span>
+                </div>
+                <h1 class="text-lg font-bold text-gray-800 mb-4 leading-tight" id="detail-name">商品名称</h1>
+                
+                <div class="bg-gray-50 p-3 rounded-lg mb-4">
+                    <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <span>保障</span>
+                        <span class="text-gray-800">假一赔四 · 极速退款 · 七天无理由</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <span>参数</span>
+                        <span class="text-gray-800">品牌 · 规格 · 材质</span>
+                    </div>
+                </div>
+
+                <div class="border-t pt-4">
+                    <h3 class="font-bold mb-2 text-sm">商品详情</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed" id="detail-desc">
+                        这里是商品的详细描述信息。采用高品质材料制作，设计时尚，适合各种场合使用。限时特惠，欲购从速。
+                    </p>
+                    <div class="mt-4 space-y-2">
+                         <img src="https://picsum.photos/seed/detail1/375/200" class="w-full rounded-lg">
+                         <img src="https://picsum.photos/seed/detail2/375/200" class="w-full rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部操作栏 -->
+            <div class="fixed bottom-[12px] left-0 w-[351px] ml-[12px] bg-white border-t border-gray-100 flex items-center px-4 h-[60px] rounded-b-[28px] z-50 shadow-[0_-5px_15px_rgba(0,0,0,0.05)]">
+                <div class="flex space-x-4 mr-4">
+                    <div class="flex flex-col items-center text-gray-500 text-xs">
+                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        店铺
+                    </div>
+                    <div class="flex flex-col items-center text-gray-500 text-xs relative" onclick="switchTab('cart'); closeSubPage('view-product-detail')">
+                        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        购物车
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] w-3.5 h-3.5 flex items-center justify-center rounded-full" id="detail-cart-count">0</span>
+                    </div>
+                </div>
+                <div class="flex-1 flex space-x-2">
+                    <button class="flex-1 bg-orange-400 text-white rounded-full text-sm font-bold py-2" onclick="addToCart()">加入购物车</button>
+                    <button class="flex-1 bg-red-500 text-white rounded-full text-sm font-bold py-2" onclick="alert('跳转支付')">立即购买</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 子页面：下单页面 (Checkout) ================= -->
+        <div id="view-checkout" class="page-section sub-page no-scrollbar hidden">
+            <div class="sticky top-0 bg-white z-20 pt-[48px] border-b border-gray-100">
+                <div class="flex items-center h-[44px] px-3 relative">
+                    <div class="absolute left-3 cursor-pointer p-2" onclick="closeSubPage('view-checkout')">
+                        <svg class="w-5 h-5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </div>
+                    <div class="w-full text-center font-bold text-gray-800">确认订单</div>
+                </div>
+            </div>
+
+            <div class="pb-[100px]">
+                <!-- 收货地址 -->
+                <div class="bg-white m-3 rounded-lg p-4 shadow-sm" onclick="selectAddress()">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center flex-1">
+                            <svg class="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <div class="flex-1" id="checkout-address">
+                                <div class="text-sm text-gray-800 font-medium">请选择收货地址</div>
+                                <div class="text-xs text-gray-400 mt-1">点击选择收货地址</div>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+
+                <!-- 商品列表 -->
+                <div class="bg-white m-3 rounded-lg shadow-sm overflow-hidden">
+                    <div class="p-3 border-b border-gray-100">
+                        <span class="text-sm font-medium text-gray-800">商品信息</span>
+                    </div>
+                    <div id="checkout-products" class="p-3 space-y-3">
+                        <!-- 商品列表由JS生成 -->
+                    </div>
+                </div>
+
+                <!-- 配送方式 -->
+                <div class="bg-white m-3 rounded-lg p-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-800">配送方式</span>
+                        <div class="flex items-center">
+                            <span class="text-sm text-gray-600 mr-2" id="checkout-shipping">普通快递</span>
+                            <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 订单备注 -->
+                <div class="bg-white m-3 rounded-lg p-4 shadow-sm">
+                    <div class="flex items-start">
+                        <span class="text-sm text-gray-800 mr-3 flex-shrink-0">订单备注</span>
+                        <input type="text" id="checkout-note" placeholder="选填，可填写特殊要求" class="flex-1 text-sm text-gray-600 placeholder-gray-400 outline-none">
+                    </div>
+                </div>
+
+                <!-- 价格明细 -->
+                <div class="bg-white m-3 rounded-lg p-4 shadow-sm">
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between text-gray-600">
+                            <span>商品总价</span>
+                            <span id="checkout-subtotal">¥0.00</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>运费</span>
+                            <span id="checkout-shipping-fee">¥0.00</span>
+                        </div>
+                        <div class="border-t border-gray-100 pt-2 mt-2 flex justify-between">
+                            <span class="font-bold text-gray-800">实付</span>
+                            <span class="text-lg font-bold text-red-500" id="checkout-total">¥0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部提交按钮 -->
+            <div class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 p-4 z-50" style="padding-bottom: calc(15px + env(safe-area-inset-bottom));">
+                <div class="flex items-center justify-between">
+                    <div class="text-right mr-4">
+                        <div class="text-xs text-gray-500">实付</div>
+                        <div class="text-lg font-bold text-red-500" id="checkout-bottom-total">¥0.00</div>
+                    </div>
+                    <button class="flex-1 bg-red-500 text-white rounded-full py-3 text-sm font-medium" onclick="submitOrder()">提交订单</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 子页面：订单列表 (Order List) ================= -->
+        <div id="view-order-list" class="page-section sub-page no-scrollbar hidden">
+            <div class="sticky top-0 bg-white z-20 pt-[48px] border-b border-gray-100">
+                 <div class="flex items-center h-[44px] px-3 relative">
+                    <div class="absolute left-3 cursor-pointer p-2" onclick="closeSubPage('view-order-list')">
+                        <svg class="w-5 h-5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </div>
+                    <div class="w-full text-center font-bold text-gray-800">我的订单</div>
+                 </div>
+                 <!-- 订单Tab -->
+                 <div class="flex justify-around text-sm text-gray-600 pb-2 mt-2" id="order-tabs">
+                     <span class="pb-1 border-b-2 border-red-500 text-red-500 font-bold cursor-pointer" onclick="filterOrders('all', this)">全部</span>
+                     <span class="pb-1 border-b-2 border-transparent cursor-pointer" onclick="filterOrders('pending', this)">待付款</span>
+                     <span class="pb-1 border-b-2 border-transparent cursor-pointer" onclick="filterOrders('shipping', this)">待发货</span>
+                     <span class="pb-1 border-b-2 border-transparent cursor-pointer" onclick="filterOrders('receiving', this)">待收货</span>
+                 </div>
+            </div>
+
+            <div class="p-3 space-y-3" id="order-list-container">
+                <!-- 订单列表由JS生成 -->
+            </div>
+        </div>
+
+        <!-- ================= 底部导航栏 ================= -->
+        <div class="absolute bottom-0 w-full bg-white border-t border-gray-200 flex justify-around items-center h-[60px] pb-[15px] z-30">
+            <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center justify-center w-full text-red-500" data-target="view-home">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span class="text-[10px]">首页</span>
+            </button>
+            <button onclick="switchTab('category')" class="nav-btn flex flex-col items-center justify-center w-full text-gray-400 hover:text-gray-600" data-target="view-category">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span class="text-[10px]">分类</span>
+            </button>
+            <button onclick="switchTab('cart')" class="nav-btn flex flex-col items-center justify-center w-full text-gray-400 hover:text-gray-600" data-target="view-cart">
+                <div class="relative">
+                    <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="absolute -top-1 -right-2 bg-red-500 text-white text-[8px] w-3.5 h-3.5 flex items-center justify-center rounded-full hidden" id="nav-cart-badge">0</span>
+                </div>
+                <span class="text-[10px]">购物车</span>
+            </button>
+            <button onclick="switchTab('profile')" class="nav-btn flex flex-col items-center justify-center w-full text-gray-400 hover:text-gray-600" data-target="view-profile">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                <span class="text-[10px]">我的</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ============ 数据模拟 ============
+        const carouselData = [
+            { id: 101, img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+            { id: 102, img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+            { id: 103, img: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' }
+        ];
+
+        const products = Array.from({ length: 10 }).map((_, i) => ({
+            id: i,
+            name: `潮流商品 ${i + 1}号 - 时尚精选系列 舒适百搭`,
+            price: (Math.random() * 200 + 50).toFixed(2),
+            sales: Math.floor(Math.random() * 1000),
+            img: `https://images.unsplash.com/photo-${1500000000000 + i}?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=60`
+        }));
+
+        const categories = [
+            { id: 1, name: '数码电器', sub: ['手机通讯', '电脑办公', '智能设备', '摄影摄像'] },
+            { id: 2, name: '潮流服饰', sub: ['男装', '女装', '内衣', '运动户外'] },
+            { id: 3, name: '居家生活', sub: ['家纺', '厨具', '收纳', '宠物'] },
+            { id: 4, name: '美妆护肤', sub: ['面部护理', '彩妆', '香水', '男士护肤'] }
+        ];
+
+        // 购物车数据
+        let cart = [];
+        let currentProduct = null; // 当前详情页商品
+
+        // 订单数据
+        const orders = [
+            { id: 'OD2301', status: 'pending', statusText: '待付款', total: 299.00, items: [{name: '潮流商品 1号', img: products[0].img}] },
+            { id: 'OD2302', status: 'shipping', statusText: '待发货', total: 158.50, items: [{name: '数码电器 - 智能设备', img: products[1].img}] },
+            { id: 'OD2303', status: 'finished', statusText: '已完成', total: 59.90, items: [{name: '居家生活 - 收纳', img: products[2].img}] }
+        ];
+
+        // ============ 全局功能 ============
+        function formatPrice(price) {
+            return parseFloat(price).toFixed(2);
+        }
+
+        // ============ 首页逻辑 ============
+        function initHome() {
+            const track = document.getElementById('carousel-track');
+            const dotsContainer = document.getElementById('carousel-dots');
+            
+            carouselData.forEach((item, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'w-full h-full flex-shrink-0';
+                slide.innerHTML = `<img src="${item.img}" class="w-full h-full object-cover" onclick="openProductDetail({id: ${item.id}, name: '推荐轮播商品 ${index+1}', price: '299.00', sales: 999, img: '${item.img}'})">`;
+                track.appendChild(slide);
+                
+                const dot = document.createElement('div');
+                dot.className = `w-2 h-2 rounded-full transition-colors ${index === 0 ? 'bg-white' : 'bg-white/50'}`;
+                dotsContainer.appendChild(dot);
+            });
+
+            let currentIndex = 0;
+            let interval;
+            const totalSlides = carouselData.length;
+
+            function updateCarousel() {
+                track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                Array.from(dotsContainer.children).forEach((dot, i) => {
+                    dot.className = `w-2 h-2 rounded-full transition-colors ${i === currentIndex ? 'bg-white' : 'bg-white/50'}`;
+                });
+            }
+
+            function startCarousel() {
+                interval = setInterval(() => {
+                    currentIndex = (currentIndex + 1) % totalSlides;
+                    updateCarousel();
+                }, 3000);
+            }
+
+            const container = document.getElementById('carousel-container');
+            container.addEventListener('mouseenter', () => clearInterval(interval));
+            container.addEventListener('mouseleave', startCarousel);
+            
+            startCarousel();
+
+            const recommendList = document.getElementById('recommend-list');
+            renderProducts(recommendList, products);
+        }
+
+        function renderProducts(container, productList) {
+            container.innerHTML = productList.map(p => `
+                <div class="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer" 
+                     onclick='openProductDetail(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
+                    <div class="h-40 bg-gray-200 overflow-hidden">
+                         <img src="${p.img || 'https://picsum.photos/seed/'+p.id+'/300/300'}" class="w-full h-full object-cover" alt="${p.name}">
+                    </div>
+                    <div class="p-2">
+                        <h3 class="text-sm text-gray-800 line-clamp-2 h-10 leading-5">${p.name}</h3>
+                        <div class="flex justify-between items-end mt-2">
+                            <span class="text-red-500 font-bold text-sm">¥${p.price}</span>
+                            <span class="text-gray-400 text-xs">${p.sales}人付款</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============ 商品详情页逻辑 ============
+        window.openProductDetail = function(product) {
+            currentProduct = product;
+            document.getElementById('detail-img').src = product.img || `https://picsum.photos/seed/${product.id}/375/375`;
+            document.getElementById('detail-price').innerText = product.price;
+            document.getElementById('detail-sales').innerText = `销量 ${product.sales}`;
+            document.getElementById('detail-name').innerText = product.name;
+            
+            document.getElementById('view-product-detail').classList.remove('hidden');
+            document.getElementById('view-product-detail').classList.add('active');
+            
+            updateCartBadge();
+        }
+
+        window.closeSubPage = function(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('active');
+        }
+
+        window.addToCart = function() {
+            if (!currentProduct) return;
+            
+            const existing = cart.find(item => item.id === currentProduct.id);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...currentProduct, quantity: 1, selected: true });
+            }
+            
+            updateCartBadge();
+            updateCartView();
+            alert('已加入购物车');
+        }
+
+        // ============ 购物车逻辑 ============
+        function updateCartBadge() {
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const badge = document.getElementById('nav-cart-badge');
+            const detailBadge = document.getElementById('detail-cart-count');
+            
+            badge.innerText = totalCount;
+            badge.classList.toggle('hidden', totalCount === 0);
+            
+            detailBadge.innerText = totalCount;
+            detailBadge.classList.toggle('hidden', totalCount === 0);
+            
+            document.getElementById('cart-count').innerText = `(${totalCount})`;
+        }
+
+        function updateCartView() {
+            const container = document.getElementById('cart-items');
+            const emptyView = document.getElementById('cart-empty');
+            const footerView = document.getElementById('cart-footer');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '';
+                container.appendChild(emptyView);
+                emptyView.classList.remove('hidden');
+                footerView.classList.add('hidden');
+                document.getElementById('cart-total').innerText = '0.00';
+                return;
+            }
+
+            emptyView.classList.add('hidden');
+            footerView.classList.remove('hidden');
+
+            container.innerHTML = cart.map((item, index) => `
+                <div class="bg-white p-3 rounded-lg flex items-center shadow-sm">
+                    <input type="checkbox" class="w-5 h-5 rounded text-red-500 border-gray-300 focus:ring-red-500 mr-3" 
+                           ${item.selected ? 'checked' : ''} onchange="toggleCartItem(${index})">
+                    <div class="w-20 h-20 bg-gray-100 rounded overflow-hidden flex-shrink-0">
+                        <img src="${item.img || 'https://picsum.photos/300/300'}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="ml-3 flex-1 flex flex-col justify-between h-20 py-1">
+                        <h3 class="text-sm text-gray-800 line-clamp-1">${item.name}</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-red-500 font-bold">¥${item.price}</span>
+                            <div class="flex items-center border border-gray-200 rounded">
+                                <button class="px-2 py-0.5 text-gray-500 bg-gray-50" onclick="changeCartQty(${index}, -1)">-</button>
+                                <span class="px-2 text-sm text-gray-700">${item.quantity}</span>
+                                <button class="px-2 py-0.5 text-gray-500 bg-gray-50" onclick="changeCartQty(${index}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            updateSelectAllState();
+            calculateTotal();
+        }
+
+        window.toggleCartItem = function(index) {
+            cart[index].selected = !cart[index].selected;
+            updateSelectAllState();
+            calculateTotal();
+        }
+
+        function updateSelectAllState() {
+            const selectAllCheckbox = document.getElementById('select-all');
+            if (!selectAllCheckbox) return;
+            
+            const allSelected = cart.length > 0 && cart.every(item => item.selected);
+            selectAllCheckbox.checked = allSelected;
+        }
+
+        window.toggleSelectAll = function() {
+            const selectAllCheckbox = document.getElementById('select-all');
+            const isChecked = selectAllCheckbox.checked;
+            
+            cart.forEach(item => {
+                item.selected = isChecked;
+            });
+            
+            updateCartView();
+        }
+
+        window.changeCartQty = function(index, delta) {
+            const newQty = cart[index].quantity + delta;
+            if (newQty <= 0) {
+                if(confirm('确定要删除该商品吗？')) {
+                    cart.splice(index, 1);
+                }
+            } else {
+                cart[index].quantity = newQty;
+            }
+            updateCartBadge();
+            updateCartView();
+        }
+
+        function calculateTotal() {
+            const total = cart.reduce((sum, item) => item.selected ? sum + (parseFloat(item.price) * item.quantity) : sum, 0);
+            document.getElementById('cart-total').innerText = total.toFixed(2);
+        }
+
+        // ============ 下单页面逻辑 ============
+        // 默认收货地址
+        let selectedAddress = null;
+        const shippingFee = 0; // 默认免运费
+
+        window.openCheckout = function() {
+            // 检查是否有选中的商品
+            const selectedItems = cart.filter(item => item.selected);
+            if (selectedItems.length === 0) {
+                alert('请先选择要结算的商品');
+                return;
+            }
+
+            // 显示下单页面
+            document.getElementById('view-checkout').classList.remove('hidden');
+            document.getElementById('view-checkout').classList.add('active');
+
+            // 渲染商品列表
+            renderCheckoutProducts(selectedItems);
+            
+            // 如果有默认地址，自动显示
+            if (selectedAddress) {
+                const addressEl = document.getElementById('checkout-address');
+                addressEl.innerHTML = `
+                    <div class="text-sm text-gray-800 font-medium">${selectedAddress.name} ${selectedAddress.phone}</div>
+                    <div class="text-xs text-gray-400 mt-1">${selectedAddress.address}</div>
+                `;
+            }
+            
+            // 计算并更新价格
+            updateCheckoutPrice(selectedItems);
+        }
+
+        function renderCheckoutProducts(selectedItems) {
+            const container = document.getElementById('checkout-products');
+            container.innerHTML = selectedItems.map(item => `
+                <div class="flex items-center">
+                    <div class="w-16 h-16 bg-gray-100 rounded overflow-hidden flex-shrink-0">
+                        <img src="${item.img || 'https://picsum.photos/300/300'}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="ml-3 flex-1">
+                        <h3 class="text-sm text-gray-800 line-clamp-2 mb-1">${item.name}</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-red-500 font-bold text-sm">¥${item.price}</span>
+                            <span class="text-xs text-gray-400">x${item.quantity}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCheckoutPrice(selectedItems) {
+            // 计算商品总价
+            const subtotal = selectedItems.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
+            
+            // 计算实付金额
+            const total = subtotal + shippingFee;
+
+            // 更新显示
+            document.getElementById('checkout-subtotal').innerText = `¥${subtotal.toFixed(2)}`;
+            document.getElementById('checkout-shipping-fee').innerText = shippingFee > 0 ? `¥${shippingFee.toFixed(2)}` : '免运费';
+            document.getElementById('checkout-total').innerText = `¥${total.toFixed(2)}`;
+            document.getElementById('checkout-bottom-total').innerText = `¥${total.toFixed(2)}`;
+        }
+
+        window.selectAddress = function() {
+            // 模拟选择地址（实际应用中应该打开地址选择页面）
+            if (!selectedAddress) {
+                selectedAddress = {
+                    name: '张三',
+                    phone: '138****1234',
+                    address: '北京市朝阳区某某街道某某小区1号楼101室'
+                };
+            }
+            
+            const addressEl = document.getElementById('checkout-address');
+            addressEl.innerHTML = `
+                <div class="text-sm text-gray-800 font-medium">${selectedAddress.name} ${selectedAddress.phone}</div>
+                <div class="text-xs text-gray-400 mt-1">${selectedAddress.address}</div>
+            `;
+        }
+
+        window.submitOrder = function() {
+            // 检查地址
+            if (!selectedAddress) {
+                alert('请选择收货地址');
+                return;
+            }
+
+            // 检查备注
+            const note = document.getElementById('checkout-note').value;
+
+            // 获取选中的商品
+            const selectedItems = cart.filter(item => item.selected);
+            
+            // 计算总价
+            const subtotal = selectedItems.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
+            const total = subtotal + shippingFee;
+
+            // 模拟提交订单
+            if (confirm(`确认提交订单？\n实付金额：¥${total.toFixed(2)}`)) {
+                // 生成订单号
+                const orderId = 'OD' + Date.now().toString().slice(-6);
+                
+                // 创建订单对象
+                const newOrder = {
+                    id: orderId,
+                    status: 'pending',
+                    statusText: '待付款',
+                    total: total,
+                    items: selectedItems.map(item => ({
+                        name: item.name,
+                        img: item.img,
+                        price: item.price,
+                        quantity: item.quantity
+                    })),
+                    address: selectedAddress,
+                    note: note,
+                    createdAt: new Date().toLocaleString('zh-CN')
+                };
+
+                // 添加到订单列表
+                orders.unshift(newOrder);
+
+                // 从购物车中移除已下单的商品
+                selectedItems.forEach(item => {
+                    const index = cart.findIndex(c => c.id === item.id);
+                    if (index !== -1) {
+                        cart.splice(index, 1);
+                    }
+                });
+
+                // 更新购物车
+                updateCartBadge();
+                updateCartView();
+
+                // 关闭下单页面
+                closeSubPage('view-checkout');
+
+                // 跳转到订单列表页面
+                setTimeout(() => {
+                    openOrderList('pending');
+                    alert('订单提交成功！\n订单号：' + orderId);
+                }, 300);
+            }
+        }
+
+        // ============ 订单页逻辑 ============
+        window.openOrderList = function(filterStatus) {
+            document.getElementById('view-order-list').classList.remove('hidden');
+            document.getElementById('view-order-list').classList.add('active');
+            
+            // 选中对应Tab
+            const tabs = document.getElementById('order-tabs').children;
+            Array.from(tabs).forEach(tab => {
+                tab.classList.remove('text-red-500', 'border-red-500', 'font-bold');
+                tab.classList.add('border-transparent');
+            });
+            
+            // 根据filter找到对应tab索引
+            let tabIndex = 0;
+            if(filterStatus === 'pending') tabIndex = 1;
+            if(filterStatus === 'shipping') tabIndex = 2;
+            if(filterStatus === 'receiving') tabIndex = 3;
+            
+            if(filterStatus === 'comment') filterStatus = 'finished'; // 简化处理
+
+            tabs[tabIndex].classList.add('text-red-500', 'border-red-500', 'font-bold');
+            tabs[tabIndex].classList.remove('border-transparent');
+
+            renderOrders(filterStatus);
+        }
+
+        window.filterOrders = function(status, el) {
+            const tabs = document.getElementById('order-tabs').children;
+            Array.from(tabs).forEach(tab => {
+                tab.classList.remove('text-red-500', 'border-red-500', 'font-bold');
+                tab.classList.add('border-transparent');
+            });
+            el.classList.add('text-red-500', 'border-red-500', 'font-bold');
+            el.classList.remove('border-transparent');
+            
+            renderOrders(status);
+        }
+
+        function renderOrders(status) {
+            const container = document.getElementById('order-list-container');
+            const filtered = status === 'all' ? orders : orders.filter(o => o.status === status);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-20 text-gray-400">
+                        <div class="text-4xl mb-2">📋</div>
+                        <p>暂无相关订单</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(order => `
+                <div class="bg-white rounded-lg p-3 shadow-sm">
+                    <div class="flex justify-between items-center mb-3 border-b border-gray-50 pb-2">
+                        <span class="text-xs text-gray-500">订单号: ${order.id}</span>
+                        <span class="text-sm text-red-500 font-medium">${order.statusText}</span>
+                    </div>
+                    ${order.items.map(item => `
+                        <div class="flex items-center mb-3">
+                            <div class="w-16 h-16 bg-gray-100 rounded overflow-hidden flex-shrink-0">
+                                <img src="${item.img || 'https://picsum.photos/100/100'}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="ml-3 flex-1">
+                                <h3 class="text-sm text-gray-800 line-clamp-2">${item.name}</h3>
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div class="flex justify-between items-center pt-2">
+                        <span class="text-xs text-gray-500">共${order.items.length}件商品</span>
+                        <span class="text-sm font-bold text-gray-800">实付 ¥${order.total.toFixed(2)}</span>
+                    </div>
+                    <div class="flex justify-end space-x-2 mt-3">
+                        <button class="px-3 py-1 border border-gray-300 rounded-full text-xs text-gray-600">查看详情</button>
+                        ${order.status === 'pending' ? '<button class="px-3 py-1 bg-red-500 text-white rounded-full text-xs">去支付</button>' : ''}
+                        ${order.status === 'shipping' ? '<button class="px-3 py-1 border border-red-500 text-red-500 rounded-full text-xs">查看物流</button>' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============ 分类页逻辑 ============
+        function initCategory() {
+            const sidebar = document.getElementById('category-sidebar');
+            sidebar.className = "w-24 category-sidebar-bg h-full overflow-y-auto no-scrollbar flex-shrink-0"; // 更新类名
+
+            sidebar.innerHTML = categories.map((cat, idx) => `
+                <div class="category-group">
+                    <div class="category-item p-4 text-xs text-gray-600 cursor-pointer hover:bg-white flex justify-center items-center text-center transition-colors duration-200" 
+                         onclick="toggleCategory(${idx}, this)">
+                        <span class="font-medium leading-relaxed">${cat.name}</span>
+                        <!-- 去掉箭头，更符合主流电商侧边栏设计 -->
+                    </div>
+                </div>
+            `).join('');
+
+            if (categories.length > 0) {
+                const firstGroup = sidebar.querySelector('.category-group');
+                if(firstGroup) {
+                    toggleCategory(0, firstGroup.querySelector('.category-item'));
+                    // 默认选中第一个分类时，不再自动高亮子分类，而是展示整个分类的子项（这里保持原逻辑，但视觉上优化）
+                    // 为了演示效果，这里还是默认加载第一个子项的内容，但不高亮二级菜单，而是加载全部二级内容会更好？
+                    // 暂时保持原逻辑：默认选中第一个子类并加载
+                    // 优化：默认加载该一级分类下所有商品，或者第一个子分类
+                    const cat = categories[0];
+                    selectSubCategory(cat.name, cat.sub[0], null); // null element just to load data
+                }
+            }
+        }
+
+        window.toggleCategory = function(index, headerEl) {
+            // 移除所有一级激活状态
+            document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+            // 激活当前
+            headerEl.classList.add('active');
+
+            const cat = categories[index];
+            const title = document.getElementById('current-category-title');
+            const content = document.getElementById('category-products');
+
+            // 在右侧顶部展示二级分类标签（胶囊样式）
+            title.innerHTML = `
+                <div class="flex flex-col">
+                    <span class="text-xs text-gray-400 mb-2">全部分类 &gt; ${cat.name}</span>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        ${cat.sub.map((subName, i) => `
+                            <span class="px-3 py-1 bg-gray-100 text-xs rounded-full text-gray-600 cursor-pointer hover:bg-red-50 hover:text-red-500 transition-colors ${i===0?'font-bold text-red-500 bg-red-50':''}" 
+                                  onclick="selectSubCategory('${cat.name}', '${subName}', this)">${subName}</span>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // 默认加载第一个子分类数据
+            if(cat.sub.length > 0) {
+                selectSubCategory(cat.name, cat.sub[0], null);
+            }
+        }
+
+        window.selectSubCategory = function(catName, subName, el) {
+            if(event) event.stopPropagation(); 
+            
+            // 更新胶囊选中态
+            if(el) {
+                const siblings = el.parentElement.children;
+                Array.from(siblings).forEach(sib => {
+                    sib.classList.remove('font-bold', 'text-red-500', 'bg-red-50');
+                    sib.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                el.classList.remove('bg-gray-100', 'text-gray-600');
+                el.classList.add('font-bold', 'text-red-500', 'bg-red-50');
+            }
+
+            const content = document.getElementById('category-products');
+            
+            // 模拟不同数据
+            const dummyProducts = Array.from({ length: 6 }).map((_, i) => ({
+                id: 400 + Math.floor(Math.random()*1000),
+                name: `${subName} - 甄选好物 ${i+1}`,
+                price: (Math.random() * 800 + 50).toFixed(2),
+                sales: Math.floor(Math.random() * 200),
+                img: `https://images.unsplash.com/photo-${1500000000000 + i + 10}?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=60` 
+            }));
+            renderProducts(content, dummyProducts);
+        }
+
+        // ============ 导航切换 ============
+        window.switchTab = function(tabName) {
+            // 隐藏所有 Tab 页面 (不隐藏子页面，子页面自己管理关闭)
+            document.querySelectorAll('.page-section:not(.sub-page)').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${tabName}`).classList.add('active');
+
+            // 刷新购物车视图如果切换到购物车
+            if (tabName === 'cart') {
+                updateCartView();
+            }
+
+            // 更新底部按钮样式
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-target') === `view-${tabName}`;
+                if (isActive) {
+                    btn.classList.remove('text-gray-400');
+                    btn.classList.add('text-red-500');
+                } else {
+                    btn.classList.remove('text-red-500');
+                    btn.classList.add('text-gray-400');
+                }
+            });
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initHome();
+            initCategory();
+            updateCartBadge();
+        });
+
+    </script>
+</body>
+</html>

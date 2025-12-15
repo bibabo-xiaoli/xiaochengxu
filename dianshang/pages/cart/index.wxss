@@ -1,0 +1,317 @@
+/** cart.wxss **/
+
+.cart-root {
+  background: #f7f8fa; /* ui2 bg-gray-50/100 */
+  min-height: 100vh;
+}
+
+.cart-page-header {
+  padding: 24rpx 24rpx 32rpx; /* px-3 pb-4 -> 24rpx 32rpx. Top padding handled by spacer/status bar + extra if needed */
+  /* ui2 has pt-[60px] (120rpx). System status bar is usually 40-88rpx. We add some margin top to simulate */
+  padding-top: 40rpx; 
+	display: flex;
+	align-items: baseline;
+}
+
+.cart-page-title {
+  font-size: 40rpx; /* text-xl = 20px = 40rpx */
+  font-weight: 700; /* font-bold */
+  color: #000000;
+  padding-left: 8rpx; /* px-1 = 4px = 8rpx */
+}
+
+.cart-page-count {
+  font-size: 28rpx; /* text-sm = 14px = 28rpx */
+  font-weight: 400;
+  color: #6b7280;   /* text-gray-500 */
+	margin-left: 8rpx;
+}
+
+.cart-scroll {
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+.cart-inner {
+  padding: 0 24rpx; /* px-3 = 12px = 24rpx */
+}
+
+/* ================= Empty State ================= */
+.cart-empty {
+  padding: 160rpx 0; /* py-20 = 80px = 160rpx */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af; /* text-gray-400 */
+}
+
+.cart-empty-emoji {
+  font-size: 128rpx; /* w-16 h-16 = 64px = 128rpx approx icon size */
+  opacity: 0.5;
+  margin-bottom: 32rpx; /* mb-4 */
+}
+
+.cart-empty-text {
+  font-size: 30rpx;
+  margin-bottom: 32rpx; /* mt-4 for button */
+}
+
+.cart-empty-btn {
+  padding: 16rpx 48rpx; /* px-6 py-2 */
+  background: #ef4444; /* bg-red-500 */
+	color: #ffffff;
+  font-size: 28rpx; /* text-sm */
+  border-radius: 999rpx; /* rounded-full */
+}
+
+/* ================= Cart List ================= */
+.cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx; /* space-y-3 = 12px = 24rpx */
+}
+
+.cart-item {
+	background: #ffffff;
+  padding: 24rpx; /* p-3 = 12px = 24rpx */
+  border-radius: 16rpx; /* rounded-lg = 8px = 16rpx */
+  box-shadow: 0 2rpx 6rpx rgba(0,0,0,0.05); /* shadow-sm */
+  display: flex;
+  align-items: center;
+}
+
+.cart-checkbox {
+  margin-right: 24rpx; /* mr-3 = 12px = 24rpx */
+}
+
+.cart-checkbox-inner {
+  width: 40rpx; /* w-5 = 20px = 40rpx */
+  height: 40rpx;
+  border-radius: 8rpx; /* rounded */
+  border: 2rpx solid #d1d5db; /* border-gray-300 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+
+.cart-checkbox-inner.checked {
+  background: #ef4444; /* text-red-500 (bg-color for checkbox) */
+		border-color: #ef4444;
+}
+
+.cart-checkbox-tick {
+  color: #fff;
+  font-size: 28rpx;
+}
+
+.cart-item-img-box {
+  width: 160rpx; /* w-20 = 80px = 160rpx */
+  height: 160rpx;
+  background: #f3f4f6; /* bg-gray-100 */
+  border-radius: 8rpx; /* rounded */
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cart-item-image {
+  width: 100%;
+  height: 100%;
+}
+
+.cart-item-info {
+	flex: 1;
+  margin-left: 24rpx; /* ml-3 = 12px = 24rpx */
+  height: 160rpx; /* h-20 */
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+  padding: 8rpx 0; /* py-1 */
+  box-sizing: border-box;
+}
+
+.cart-item-name {
+  font-size: 28rpx; /* text-sm */
+  color: #1f2937; /* text-gray-800 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* line-clamp-1 */
+}
+
+.cart-item-row-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cart-item-price {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ef4444; /* text-red-500 */
+}
+
+.cart-qty-control {
+	display: flex;
+	align-items: center;
+  border: 2rpx solid #e5e7eb; /* border-gray-200 */
+  border-radius: 8rpx; /* rounded */
+  height: 48rpx;
+}
+
+.cart-qty-btn {
+  padding: 0 16rpx; /* px-2 */
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fafb; /* bg-gray-50 */
+  color: #6b7280; /* text-gray-500 */
+  font-size: 32rpx;
+}
+
+.cart-qty-text {
+  padding: 0 16rpx; /* px-2 */
+  font-size: 28rpx; /* text-sm */
+  color: #374151; /* text-gray-700 */
+}
+
+/* ================= Footer ================= */
+.cart-bottom-bar {
+  position: fixed;
+  bottom: 120rpx; /* bottom-[60px] = 120rpx. Above 60px tabbar */
+  left: 0;
+  width: 100%;
+  height: 120rpx; /* Implicit height from p-3 and content. p-3=24rpx. Content ~48-64rpx. Total ~100-120rpx */
+	background: #ffffff;
+  border-top: 2rpx solid #e5e7eb; /* border-gray-200 */
+  padding: 0 24rpx; /* p-3 */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 30;
+  box-sizing: border-box;
+}
+
+.cart-bottom-left {
+  display: flex;
+  align-items: center;
+}
+
+.cart-check-all-text {
+  margin-left: 16rpx; /* mr-2 for checkbox in ui2, but here text is right of checkbox */
+  font-size: 28rpx; /* text-sm */
+  color: #4b5563; /* text-gray-600 */
+}
+
+.cart-bottom-right {
+  display: flex;
+  align-items: center;
+}
+
+.cart-total-info {
+  margin-right: 24rpx; /* mr-3 */
+  text-align: right;
+  display: flex;
+  align-items: baseline;
+}
+
+.cart-total-label {
+  font-size: 24rpx; /* text-xs */
+  color: #6b7280; /* text-gray-500 */
+  margin-right: 8rpx;
+}
+
+.cart-total-price {
+  font-size: 36rpx; /* text-lg */
+  font-weight: 700; /* font-bold */
+  color: #ef4444; /* text-red-500 */
+}
+
+.cart-settle-btn {
+  background: #ef4444; /* bg-red-500 */
+	color: #ffffff;
+  padding: 16rpx 48rpx; /* px-6 py-2 */
+  border-radius: 999rpx; /* rounded-full */
+  font-size: 28rpx; /* text-sm */
+  font-weight: 500; /* font-medium */
+}
+
+/* ================= 猜你喜欢 推荐商品 ================= */
+.recommend-section {
+  margin-top: 32rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #e5e7eb;
+}
+
+.recommend-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.recommend-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.recommend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -12rpx;
+}
+
+.recommend-card {
+  width: 50%;
+  padding: 0 12rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.recommend-card-inner {
+  background: #ffffff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.06);
+}
+
+.recommend-image {
+  width: 100%;
+  height: 280rpx;
+  border-radius: 16rpx;
+  background: #f3f4f6;
+}
+
+.recommend-info {
+  padding: 16rpx 8rpx;
+}
+
+.recommend-name {
+  font-size: 26rpx;
+  color: #1f2937;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recommend-meta {
+  margin-top: 8rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.recommend-price {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #ef4444;
+}
+
+.recommend-sales {
+  font-size: 22rpx;
+  color: #9ca3af;
+}

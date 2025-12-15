@@ -1,0 +1,52 @@
+<!-- pages/service/index.wxml -->
+<view class="service-root page-root">
+  <!-- 自定义导航栏 -->
+  <view class="svc-nav-bar" style="padding-top: {{statusBarHeight}}px;">
+    <view class="svc-nav-content">
+        <view class="svc-nav-back" bindtap="goBack">
+          <image class="svc-nav-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwb2x5bGluZSBwb2ludHM9IjE1IDE4IDkgMTIgMTUgNiI+PC9wb2x5bGluZT48L3N2Zz4=" mode="aspectFit"></image>
+        </view>
+        <text class="svc-nav-title">联系客服</text>
+    </view>
+  </view>
+
+  <!-- 内容区域 -->
+  <scroll-view class="svc-content" scroll-y="true">
+    <view class="svc-header">
+      <view class="svc-avatar-box">
+        <!-- 更加圆润填充的耳机图标 -->
+        <image class="svc-headset-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAyYTEwIDEwIDAgMCAwLTEwIDEwdjZhMiAyIDAgMCAwIDIgMmgyYTIgMiAwIDAgMCAyLTJ2LTRhMiAyIDAgMCAwLTItMmgtMVYxMmE4IDggMCAxIDEgMTYgMHYyaC0xYTIgMiAwIDAgMCAtMiAydjRhMiAyIDAgMCAwIDIgMmgyYTIgMiAwIDAgMCAyLTJ2LTZhMTAgMTAgMCAwIDAtMTAtMTB6Ii8+PC9zdmc+" mode="aspectFit"></image>
+      </view>
+      <text class="svc-name">惠捷购 官方客服</text>
+      <text class="svc-time">服务时间: 9:00 - 22:00</text>
+      
+      <!-- 按钮区域：直角/微圆角 -->
+      <!-- <button class="svc-btn-primary" open-type="contact">
+        <image class="svc-btn-icon-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yMCAySDRjLTEuMSAwLTIgLjktMiAydjE4bDQtNGgxNGMxLjEgMCAyLS45IDItMlY0YzAtMS4xLS45LTItMi0yek05IDExSDdWOWgMm00IDBoLTJWOWgMm00IDBoLTJWOWgyeiIvPjwvc3ZnPg==" mode="aspectFit"></image>
+        <text>在线咨询</text>
+      </button>
+       -->
+	      <button class="svc-btn-outline" bindtap="onCallTap">
+	        <text>拨打电话</text>
+	      </button>
+    </view>
+
+    <view class="svc-faq-section">
+      <view class="svc-faq-title">常见问题</view>
+      <view class="svc-faq-list">
+        <view class="svc-faq-item">
+          <text class="svc-q">发货时间是多久？</text>
+          <text class="svc-a">通常在下单后48小时内为您发货，大促期间可能顺延。</text>
+        </view>
+        <view class="svc-faq-item">
+          <text class="svc-q">如何申请退换货？</text>
+          <text class="svc-a">请在"我的订单"中找到对应订单，点击"申请售后"按钮操作。</text>
+        </view>
+        <view class="svc-faq-item">
+          <text class="svc-q">正品保证吗？</text>
+          <text class="svc-a">本店为惠捷购官方直营，所售商品均为正品，请放心选购。</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,372 @@
+.container {
+  padding: 0;
+  background-color: #F5F7FA;
+  padding-bottom: 100rpx;
+}
+
+/* Banner */
+.banner-section {
+  width: 100%;
+  position: relative;
+}
+.banner-image {
+  width: 100%;
+  height: 400rpx;
+  background-color: #ffcccc; /* Placeholder color */
+}
+.banner-info {
+  position: absolute;
+  bottom: 20rpx;
+  left: 30rpx;
+  color: #fff;
+}
+.time-range {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+/* Service Bar */
+.service-bar {
+  background: #fff;
+  padding: 20rpx 30rpx;
+  margin-bottom: 20rpx;
+}
+.service-notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 26rpx;
+  color: #333;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #eee;
+}
+.notice-arrow {
+  color: #666;
+}
+.service-tags {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 20rpx;
+}
+.service-tag {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: #666;
+}
+.tag-icon {
+  margin-right: 10rpx;
+}
+.service-divider {
+  color: #ddd;
+}
+
+/* Activity Zone */
+.activity-zone {
+  background: #fff;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30rpx;
+}
+.title-line {
+  width: 60rpx;
+  height: 2rpx;
+  background: #00B26A;
+  margin: 0 20rpx;
+}
+.section-title text {
+  font-size: 32rpx;
+  color: #00B26A;
+  font-weight: bold;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+.category-item {
+  background: #E8F7F0;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  position: relative;
+  height: 160rpx;
+  overflow: hidden;
+}
+.category-content {
+  position: relative;
+  z-index: 1;
+}
+.category-name {
+  display: block;
+  font-size: 30rpx;
+  color: #007A49;
+  font-weight: bold;
+}
+.category-sub {
+  display: block;
+  font-size: 16rpx;
+  color: #6ABF9E;
+  margin-bottom: 15rpx;
+  text-transform: uppercase;
+}
+.category-btn {
+  display: inline-block;
+  font-size: 20rpx;
+  color: #fff;
+  background: #00B26A;
+  padding: 5rpx 15rpx;
+  border-radius: 20rpx;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Theme Section */
+.theme-section {
+  padding: 30rpx;
+  background: #fff;
+  margin-bottom: 20rpx;
+}
+.theme-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #00B26A;
+}
+
+/* Product Section */
+.product-section {
+  padding: 0 20rpx;
+  margin-bottom: 30rpx;
+}
+.section-header-center {
+  text-align: center;
+  padding: 40rpx 0;
+}
+.quote {
+  color: #333;
+  font-weight: bold;
+  margin: 0 10rpx;
+}
+.section-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+.section-desc {
+  font-size: 24rpx;
+  color: #666;
+  margin-top: 10rpx;
+}
+
+/* Featured Product */
+.featured-product {
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+}
+.countdown-bar {
+  background: #333;
+  color: #fff;
+  padding: 10rpx 20rpx;
+  display: flex;
+  justify-content: space-between;
+  font-size: 24rpx;
+}
+.save-tag {
+  background: #00B26A;
+  padding: 2rpx 10rpx;
+  border-radius: 4rpx;
+}
+.featured-images {
+  display: flex;
+  height: 400rpx;
+}
+.f-img-main {
+  width: 60%;
+  height: 100%;
+  background: #eee;
+}
+.f-img-sub-list {
+  width: 40%;
+  display: flex;
+  flex-direction: column;
+}
+.f-img-sub {
+  width: 100%;
+  height: 50%;
+  background: #f4f4f4;
+  border-left: 2rpx solid #fff;
+  border-bottom: 2rpx solid #fff;
+}
+.featured-info {
+  padding: 20rpx;
+}
+.f-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+.f-desc {
+  font-size: 24rpx;
+  color: #00B26A;
+  margin-bottom: 20rpx;
+}
+.progress-bar {
+  height: 8rpx;
+  background: #eee;
+  border-radius: 4rpx;
+  margin-bottom: 20rpx;
+  width: 40%;
+}
+.progress-inner {
+  height: 100%;
+  background: #00B26A;
+  border-radius: 4rpx;
+}
+.f-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.price-box {
+  color: #FF4D4F;
+  display: flex;
+  align-items: baseline;
+}
+.price-symbol {
+  font-size: 24rpx;
+}
+.price-int {
+  font-size: 40rpx;
+  font-weight: bold;
+}
+.price-decimal {
+  font-size: 24rpx;
+}
+.price-start {
+  font-size: 24rpx;
+  margin-left: 4rpx;
+}
+.original-price {
+  color: #999;
+  font-size: 24rpx;
+  text-decoration: line-through;
+  margin-left: 10rpx;
+}
+.sold-count {
+  font-size: 24rpx;
+  color: #999;
+  position: absolute;
+  right: 200rpx;
+  margin-top: 10rpx;
+}
+.buy-btn {
+  background: #00B26A;
+  color: #fff;
+  font-size: 28rpx;
+  padding: 0 30rpx;
+  border-radius: 30rpx;
+  margin: 0;
+  line-height: 60rpx;
+}
+
+/* Product Grid (Common) */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+}
+.product-card {
+  background: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.more-style-tag {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  font-size: 16rpx;
+  background: #fff;
+  padding: 4rpx 8rpx;
+  border-radius: 4rpx;
+  color: #333;
+  z-index: 1;
+  text-align: right;
+  line-height: 1.2;
+}
+.more-style-tag .small {
+  display: block;
+  font-size: 14rpx;
+  color: #666;
+}
+.p-img {
+  width: 100%;
+  height: 200rpx;
+  background: #eee;
+}
+.p-info {
+  padding: 15rpx;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.p-title {
+  font-size: 24rpx;
+  color: #333;
+  line-height: 1.4;
+  height: 68rpx;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin-bottom: 10rpx;
+}
+.p-tags {
+  display: flex;
+  margin-bottom: 10rpx;
+  min-height: 30rpx;
+}
+.p-tag {
+  font-size: 18rpx;
+  border: 1rpx solid #FF4D4F;
+  color: #FF4D4F;
+  padding: 0 6rpx;
+  border-radius: 4rpx;
+}
+.p-bottom {
+  /* align-self: flex-end; */
+}
+.p-price {
+  color: #FF4D4F;
+  font-weight: bold;
+}
+.p-price.red {
+  color: #FF4D4F;
+}
+.symbol {
+  font-size: 20rpx;
+}
+.num {
+  font-size: 32rpx;
+}
+.start {
+  font-size: 20rpx;
+  color: #999;
+  font-weight: normal;
+}
+.p-origin {
+  font-size: 20rpx;
+  color: #ccc;
+  text-decoration: line-through;
+}

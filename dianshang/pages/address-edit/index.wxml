@@ -1,0 +1,63 @@
+<!-- address-edit.wxml -->
+<view class="address-edit-root page-root">
+  <view class="status-bar-placeholder" style="height: {{statusBarHeight}}px;"></view>
+
+  <view class="ae-nav-bar">
+    <view class="ae-nav-back" bindtap="goBack">
+	      <text class="ae-nav-back-icon">＜</text>
+    </view>
+    <text class="ae-nav-title">{{id ? '编辑地址' : '新增地址'}}</text>
+  </view>
+
+  <scroll-view class="ae-scroll" scroll-y="true">
+    <view class="ae-form">
+      <view class="ae-field">
+        <view class="ae-label">收货人</view>
+        <input class="ae-input" placeholder="请输入收货人姓名" value="{{receiverName}}" bindinput="onNameInput" />
+      </view>
+
+      <view class="ae-field">
+        <view class="ae-label">手机号</view>
+        <input class="ae-input" placeholder="请输入手机号" value="{{receiverPhone}}" bindinput="onPhoneInput" />
+      </view>
+
+      <view class="ae-field ae-field-inline">
+        <view class="ae-label">省份</view>
+        <input class="ae-input" placeholder="省" value="{{province}}" bindinput="onProvinceInput" />
+      </view>
+      <view class="ae-field ae-field-inline">
+        <view class="ae-label">城市</view>
+        <input class="ae-input" placeholder="市" value="{{city}}" bindinput="onCityInput" />
+      </view>
+      <view class="ae-field ae-field-inline">
+        <view class="ae-label">区县</view>
+        <input class="ae-input" placeholder="区/县" value="{{district}}" bindinput="onDistrictInput" />
+      </view>
+
+      <view class="ae-field">
+        <view class="ae-label">详细地址</view>
+        <textarea
+          class="ae-textarea"
+          placeholder="街道、小区、楼号、门牌号等"
+          value="{{detailAddress}}"
+          bindinput="onDetailInput"
+        ></textarea>
+      </view>
+
+      <view class="ae-field ae-switch-row">
+        <view class="ae-label">设为默认地址</view>
+        <switch checked="{{isDefault}}" bindchange="onDefaultChange" color="#10b981" />
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="ae-bottom-bar">
+    <view class="ae-save-btn" bindtap="onSaveTap">
+      <text>{{isSaving ? '保存中...' : '保存'}}</text>
+    </view>
+    <view wx:if="{{id}}" class="ae-delete-btn" bindtap="onDeleteTap">
+      <text>{{isDeleting ? '删除中...' : '删除'}}</text>
+    </view>
+  </view>
+</view>
+

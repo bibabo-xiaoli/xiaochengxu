@@ -1,0 +1,95 @@
+<!-- profile.wxml -->
+<!-- 使用全局 page-root + 本页样式，确保背景为纯白并铺满屏幕 -->
+<view class="page-root">
+  <view class="status-bar-placeholder" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部用户信息区域 -->
+  <view class="profile-header">
+    <view class="flex items-center mb-10" style="margin-bottom: 80rpx;"> <!-- mb-10 approx 40px = 80rpx -->
+        <view class="avatar-wrapper" bindtap="onAvatarTap">
+            <image class="avatar-img" src="{{avatar}}" mode="aspectFill"></image>
+        </view>
+        <view class="user-text-col">
+             <text class="user-name">{{username}}</text>
+             <!-- 未登录时提示“点击头像登录”，已登录显示“查看个人资料” -->
+             <text wx:if="{{!isUserLoggedIn}}" class="user-sub">点击头像登录</text>
+             <text wx:else class="user-sub">查看个人资料</text>
+        </view>
+    </view>
+  </view>
+
+  <!-- 卡片区域容器 -->
+  <view class="profile-section">
+    <!-- 订单入口栏 -->
+    <view class="order-bar">
+        <view class="order-item" bindtap="onOrderStatusTap" data-status="pending">
+            <image class="order-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGI1NTYzIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIyIiB5PSI1IiB3aWR0aD0iMjAiIGhlaWdodD0iMTQiIHJ4PSIyIiAvPjxsaW5lIHgxPSIyIiB5MT0iMTAiIHgyPSIyMiIgeTI9IjEwIiAvPjwvc3ZnPg==" mode="aspectFit"></image>
+            <text class="order-text">待付款</text>
+        </view>
+        <view class="order-item" bindtap="onOrderStatusTap" data-status="shipping">
+            <image class="order-icon" src="/utils/image/待发货.png" mode="aspectFit"></image>
+            <text class="order-text">待发货</text>
+        </view>
+        <view class="order-item" bindtap="onOrderStatusTap" data-status="receiving">
+            <image class="order-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGI1NTYzIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIxIiB5PSIzIiB3aWR0aD0iMTUiIGhlaWdodD0iMTMiIHJ4PSIyIiAvPjxwb2x5bGluZSBwb2ludHM9IjE2IDggMjAgOCAyMyAxMSAyMyAxNiAxNiAxNiIgLz48Y2lyY2xlIGN4PSI1LjUiIGN5PSIxOC41IiByPSIyLjUiIC8+PGNpcmNsZSBjeD0iMTguNSIgY3k9IjE4LjUiIHI9IjIuNSIgLz48L3N2Zz4=" mode="aspectFit"></image>
+            <text class="order-text">待收货</text>
+        </view>
+        <view class="order-item" bindtap="onOrderStatusTap" data-status="">
+            <image class="order-icon" src="/utils/image/全部订单 (1).png" mode="aspectFit"></image>
+            <text class="order-text">全部订单</text>
+        </view>
+    </view>
+
+    <!-- 列表项区域 -->
+    <view class="menu-list">
+        <view class="menu-item" bindtap="onAddressTap">
+            <text class="menu-text">地址管理</text>
+            <image class="arrow-right" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM5Q0EzQUYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cG9seWxpbmUgcG9pbnRzPSI5IDE4IDE1IDEyIDkgNiI+PC9wb2x5bGluZT48L3N2Zz4=" mode="aspectFit"></image>
+        </view>
+        
+        <view class="menu-item" bindtap="onServiceTap">
+            <text class="menu-text">联系客服</text>
+            <image class="arrow-right" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM5Q0EzQUYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cG9seWxpbmUgcG9pbnRzPSI5IDE4IDE1IDEyIDkgNiI+PC9wb2x5bGluZT48L3N2Zz4=" mode="aspectFit"></image>
+        </view>
+
+        <!-- 保留功能入口，样式一致 -->
+        <!-- <view class="menu-item" bindtap="onCouponTap">
+            <text class="menu-text">优惠券</text>
+            <image class="arrow-right" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM5Q0EzQUYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cG9seWxpbmUgcG9pbnRzPSI5IDE4IDE1IDEyIDkgNiI+PC9wb2x5bGluZT48L3N2Zz4=" mode="aspectFit"></image>
+        </view> -->
+        
+         <view class="menu-item" bindtap="onAdminLoginTap">
+            <text class="menu-text">后台管理员登录</text>
+            <image class="arrow-right" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM5Q0EzQUYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cG9seWxpbmUgcG9pbnRzPSI5IDE4IDE1IDEyIDkgNiI+PC9wb2x5bGluZT48L3N2Zz4=" mode="aspectFit"></image>
+        </view>
+    </view>
+  </view>
+</view>
+
+<!-- Tabbar (自定义，保持原有) -->
+<view class="tabbar">
+	<view class="tabbar-item" bindtap="goHome">
+		<view class="tabbar-icon">
+			<image class="tabbar-icon-img" src="/assets/tabbar-home.svg" mode="aspectFit" />
+		</view>
+		<text>首页</text>
+	</view>
+	<view class="tabbar-item" bindtap="goToProductList">
+		<view class="tabbar-icon">
+			<image class="tabbar-icon-img" src="/assets/tabbar-category.svg" mode="aspectFit" />
+		</view>
+		<text>分类</text>
+	</view>
+	<view class="tabbar-item" bindtap="goToCart">
+		<view class="tabbar-icon">
+			<image class="tabbar-icon-img" src="/assets/tabbar-cart.svg" mode="aspectFit" />
+		</view>
+		<text>购物车</text>
+	</view>
+	<view class="tabbar-item tabbar-item-active" bindtap="goToProfile">
+		<view class="tabbar-icon tabbar-icon-active">
+			<image class="tabbar-icon-img" src="/assets/tabbar-profile-active.svg" mode="aspectFit" />
+		</view>
+		<text>我的</text>
+	</view>
+</view>

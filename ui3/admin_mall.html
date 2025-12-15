@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>活动管理 - Mall Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #E5E7EB;
+            border-radius: 20px;
+        }
+        /* Custom styles for radio buttons to match the purple theme */
+        input[type="radio"]:checked {
+            background-color: #4F46E5; /* Indigo 600 */
+            border-color: #4F46E5;
+        }
+    </style>
+</head>
+<body class="bg-[#F3F4F6] text-gray-800">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white flex flex-col flex-shrink-0 border-r border-gray-100 transition-all duration-300">
+            <!-- Logo -->
+            <div class="h-16 flex items-center px-6 border-b border-gray-50">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-xl mr-3 shadow-md shadow-indigo-200">
+                    M
+                </div>
+                <span class="text-gray-800 text-lg font-bold tracking-tight">Mall Admin</span>
+            </div>
+            
+            <nav class="flex-1 overflow-y-auto py-6 px-3 custom-scrollbar">
+                <!-- Section: 主要 -->
+                <div class="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">主要</div>
+                <ul class="space-y-1 mb-6">
+                    <li>
+                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-500 hover:bg-gray-50 hover:text-indigo-600 transition-colors group">
+                            <i class="ri-store-2-line text-lg group-hover:text-indigo-600"></i>
+                            <span class="font-medium text-sm">商品管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-500 hover:bg-gray-50 hover:text-indigo-600 transition-colors group">
+                            <i class="ri-price-tag-3-line text-lg group-hover:text-indigo-600"></i>
+                            <span class="font-medium text-sm">商品分类</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-500 hover:bg-gray-50 hover:text-indigo-600 transition-colors group">
+                            <i class="ri-file-list-3-line text-lg group-hover:text-indigo-600"></i>
+                            <span class="font-medium text-sm">订单管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-500 hover:bg-gray-50 hover:text-indigo-600 transition-colors group">
+                            <i class="ri-user-3-line text-lg group-hover:text-indigo-600"></i>
+                            <span class="font-medium text-sm">用户管理</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Section: 营销 & 内容 -->
+                <div class="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">营销 & 内容</div>
+                <ul class="space-y-1 mb-6">
+                    <li>
+                        <!-- Active State -->
+                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-indigo-50 text-indigo-600 transition-colors relative">
+                            <i class="ri-calendar-event-line text-lg"></i>
+                            <span class="font-medium text-sm">活动管理</span>
+                            <!-- Active Indicator -->
+                            <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-indigo-600 rounded-r-full"></div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-500 hover:bg-gray-50 hover:text-indigo-600 transition-colors group">
+                            <i class="ri-image-line text-lg group-hover:text-indigo-600"></i>
+                            <span class="font-medium text-sm">轮播图管理</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Section: 系统 -->
+                <div class="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">系统</div>
+                <ul class="space-y-1">
+                    <li>
+                        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-500 hover:bg-gray-50 hover:text-indigo-600 transition-colors group">
+                            <i class="ri-settings-4-line text-lg group-hover:text-indigo-600"></i>
+                            <span class="font-medium text-sm">系统设置</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="p-4 border-t border-gray-100">
+                 <div class="flex items-center gap-3 px-2">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=100&auto=format&fit=crop" class="w-9 h-9 rounded-full object-cover border border-gray-200">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 truncate">超级管理员</p>
+                        <p class="text-xs text-gray-500 truncate">admin@mall.com</p>
+                    </div>
+                    <i class="ri-logout-box-r-line text-gray-400 hover:text-gray-600 cursor-pointer"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#F9FAFB]">
+            
+            <!-- Top Header -->
+            <header class="bg-white border-b border-gray-100 z-10">
+                <div class="h-16 px-8 flex items-center justify-between">
+                    <div class="flex items-center text-sm text-gray-500">
+                        <span>首页</span>
+                        <span class="mx-2">/</span>
+                        <span class="text-gray-800">活动管理</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-6">
+                        <div class="relative cursor-pointer group">
+                            <i class="ri-notification-3-line text-xl text-gray-400 group-hover:text-indigo-600 transition-colors"></i>
+                            <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                        </div>
+                        <a href="#" class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">查看前台商城</a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Area -->
+            <main class="flex-1 overflow-auto p-8 relative">
+                
+                <div class="mb-8">
+                    <h1 class="text-2xl font-bold text-gray-900">活动管理</h1>
+                    <p class="text-sm text-gray-500 mt-1">管理系统中的营销活动、促销信息及展示状态。</p>
+                </div>
+
+                <!-- Content Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Left: Activity List (Takes up full width as main part) -->
+                    <div class="lg:col-span-3">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                            <!-- Toolbar -->
+                            <div class="p-5 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                                <div class="flex items-center gap-3 w-full sm:w-auto">
+                                    <div class="relative w-full sm:w-64">
+                                        <i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                        <input type="text" placeholder="输入活动名称搜索" class="w-full pl-10 pr-4 py-2 bg-gray-50 border-transparent focus:bg-white border focus:border-indigo-500 rounded-lg text-sm transition-all outline-none">
+                                    </div>
+                                    <div class="flex bg-gray-50 rounded-lg p-1">
+                                        <button class="px-3 py-1 bg-white rounded shadow-sm text-xs font-medium text-gray-700">全部</button>
+                                        <button class="px-3 py-1 text-xs font-medium text-gray-500 hover:text-gray-700">进行中</button>
+                                        <button class="px-3 py-1 text-xs font-medium text-gray-500 hover:text-gray-700">已结束</button>
+                                    </div>
+                                </div>
+                                <button class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow-sm shadow-indigo-200 flex items-center justify-center gap-2 transition-all text-sm font-medium">
+                                    <i class="ri-add-line"></i> 新增活动
+                                </button>
+                            </div>
+
+                            <!-- Table -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-gray-50/50 text-gray-500 text-xs uppercase">
+                                        <tr>
+                                            <th class="px-6 py-4 font-medium tracking-wider">活动信息</th>
+                                            <th class="px-6 py-4 font-medium tracking-wider">时间安排</th>
+                                            <th class="px-6 py-4 font-medium tracking-wider text-center">状态</th>
+                                            <th class="px-6 py-4 font-medium tracking-wider text-right">排序</th>
+                                            <th class="px-6 py-4 font-medium tracking-wider text-right">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100 text-sm">
+                                        <!-- Row 1 -->
+                                        <tr class="hover:bg-gray-50/80 transition-colors group">
+                                            <td class="px-6 py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0 border border-gray-200">
+                                                        <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=100&auto=format&fit=crop" class="w-full h-full object-cover">
+                                                    </div>
+                                                    <div>
+                                                        <div class="font-medium text-gray-900">双12年终盛典</div>
+                                                        <div class="text-xs text-gray-400 mt-0.5">ID: 10024</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-gray-600">
+                                                <div class="flex flex-col text-xs">
+                                                    <span class="text-gray-900 font-medium">12/10 00:00</span>
+                                                    <span class="text-gray-400">至 12/16 23:59</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-center">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                    进行中
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 text-right text-gray-500">
+                                                0
+                                            </td>
+                                            <td class="px-6 py-4 text-right">
+                                                <div class="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <button class="text-gray-400 hover:text-indigo-600 transition-colors" title="编辑">
+                                                        <i class="ri-edit-line text-lg"></i>
+                                                    </button>
+                                                    <button class="text-gray-400 hover:text-red-600 transition-colors" title="删除">
+                                                        <i class="ri-delete-bin-line text-lg"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <!-- Row 2 -->
+                                        <tr class="hover:bg-gray-50/80 transition-colors group">
+                                            <td class="px-6 py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0 border border-gray-200">
+                                                        <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=100&auto=format&fit=crop" class="w-full h-full object-cover">
+                                                    </div>
+                                                    <div>
+                                                        <div class="font-medium text-gray-900">生鲜美食节</div>
+                                                        <div class="text-xs text-gray-400 mt-0.5">ID: 10023</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-gray-600">
+                                                <div class="flex flex-col text-xs">
+                                                    <span class="text-gray-900 font-medium">12/20 00:00</span>
+                                                    <span class="text-gray-400">至 12/25 23:59</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-center">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                                                    未开始
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 text-right text-gray-500">
+                                                1
+                                            </td>
+                                            <td class="px-6 py-4 text-right">
+                                                <div class="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <button class="text-gray-400 hover:text-indigo-600 transition-colors" title="编辑">
+                                                        <i class="ri-edit-line text-lg"></i>
+                                                    </button>
+                                                    <button class="text-gray-400 hover:text-red-600 transition-colors" title="删除">
+                                                        <i class="ri-delete-bin-line text-lg"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                         <!-- Row 3 -->
+                                         <tr class="hover:bg-gray-50/80 transition-colors group">
+                                            <td class="px-6 py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0 border border-gray-200">
+                                                        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=100&auto=format&fit=crop" class="w-full h-full object-cover">
+                                                    </div>
+                                                    <div>
+                                                        <div class="font-medium text-gray-900">服饰换季清仓</div>
+                                                        <div class="text-xs text-gray-400 mt-0.5">ID: 10022</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-gray-600">
+                                                <div class="flex flex-col text-xs">
+                                                    <span class="text-gray-900 font-medium">11/01 00:00</span>
+                                                    <span class="text-gray-400">至 11/11 23:59</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-center">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                                    已结束
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 text-right text-gray-500">
+                                                2
+                                            </td>
+                                            <td class="px-6 py-4 text-right">
+                                                <div class="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <button class="text-gray-400 hover:text-indigo-600 transition-colors" title="编辑">
+                                                        <i class="ri-edit-line text-lg"></i>
+                                                    </button>
+                                                    <button class="text-gray-400 hover:text-red-600 transition-colors" title="删除">
+                                                        <i class="ri-delete-bin-line text-lg"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Pagination -->
+                            <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+                                <span class="text-xs text-gray-500">共 3 条记录</span>
+                                <div class="flex items-center gap-2">
+                                    <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:bg-gray-50 disabled:opacity-50" disabled><i class="ri-arrow-left-s-line"></i></button>
+                                    <button class="w-8 h-8 flex items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm shadow-indigo-200 text-sm font-medium">1</button>
+                                    <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-medium">2</button>
+                                    <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50"><i class="ri-arrow-right-s-line"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="mt-12 text-center text-xs text-gray-400">
+                    &copy; 2025 Mall Admin System.
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true" id="activity-modal">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-900 bg-opacity-30 transition-opacity backdrop-blur-sm" aria-hidden="true"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            
+            <div class="inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full border border-gray-100">
+                <div class="bg-white px-8 py-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg leading-6 font-bold text-gray-900" id="modal-title">新增活动</h3>
+                        <button class="text-gray-400 hover:text-gray-500" onclick="document.getElementById('activity-modal').classList.add('hidden')">
+                            <i class="ri-close-line text-2xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                        <!-- Name -->
+                        <div class="sm:col-span-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">活动名称</label>
+                            <input type="text" class="block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm placeholder-gray-400" placeholder="请输入活动名称">
+                        </div>
+
+                        <!-- Date -->
+                        <div class="sm:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">开始时间</label>
+                            <input type="datetime-local" class="block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-600">
+                        </div>
+
+                        <div class="sm:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">结束时间</label>
+                            <input type="datetime-local" class="block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-600">
+                        </div>
+                        
+                        <!-- Status -->
+                        <div class="sm:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">活动状态</label>
+                            <div class="flex items-center gap-4 mt-2">
+                                <label class="flex items-center">
+                                    <input type="radio" name="status" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300" checked>
+                                    <span class="ml-2 text-sm text-gray-700">启用</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="status" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">
+                                    <span class="ml-2 text-sm text-gray-700">停用</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Sort -->
+                        <div class="sm:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">排序权重</label>
+                            <input type="number" class="block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" value="0">
+                        </div>
+
+                        <!-- Image -->
+                        <div class="sm:col-span-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">活动封面</label>
+                            <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-indigo-500 transition-colors bg-gray-50 cursor-pointer group">
+                                <div class="space-y-1 text-center">
+                                    <div class="mx-auto h-12 w-12 text-gray-400 group-hover:text-indigo-500 transition-colors">
+                                        <i class="ri-image-add-line text-4xl"></i>
+                                    </div>
+                                    <div class="flex text-sm text-gray-600 justify-center">
+                                        <span class="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                                            点击上传
+                                        </span>
+                                        <p class="pl-1">或拖拽文件到此处</p>
+                                    </div>
+                                    <p class="text-xs text-gray-500">支持 PNG, JPG, GIF 格式</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-8 py-4 sm:flex sm:flex-row-reverse border-t border-gray-100">
+                    <button type="button" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-6 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                        保存更改
+                    </button>
+                    <button type="button" class="mt-3 w-full inline-flex justify-center rounded-lg border border-gray-300 shadow-sm px-6 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm" onclick="document.getElementById('activity-modal').classList.add('hidden')">
+                        取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('activity-modal');
+        const addBtn = document.querySelector('button .ri-add-line').parentElement;
+        const editBtns = document.querySelectorAll('button[title="编辑"]');
+
+        addBtn.addEventListener('click', () => {
+            document.getElementById('modal-title').innerText = "新增活动";
+            modal.classList.remove('hidden');
+        });
+
+        editBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('modal-title').innerText = "编辑活动";
+                modal.classList.remove('hidden');
+            });
+        });
+    </script>
+
+</body>
+</html>

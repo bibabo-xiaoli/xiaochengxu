@@ -1,0 +1,219 @@
+/** product-list.wxss **/
+
+.page-root {
+  background: #ffffff;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header */
+.pl-header-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #ffffff;
+  border-bottom: 1rpx solid #f3f4f6; /* border-gray-100 */
+}
+
+.pl-header-content {
+  height: 88rpx; /* Standard nav height */
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Center title */
+  position: relative;
+  padding: 0 32rpx; /* px-4 */
+}
+
+.pl-nav-back {
+  position: absolute;
+  left: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  margin-left: -16rpx;
+}
+
+.pl-nav-icon {
+  width: 48rpx; /* text-lg */
+  height: 48rpx;
+}
+
+.pl-header-title {
+  font-family: serif; /* font-serif */
+  font-size: 40rpx; /* text-2xl */
+  font-weight: 700; /* font-bold */
+  letter-spacing: 0.05em; /* tracking-wide */
+  color: #000000;
+}
+
+.pl-nav-menu {
+  position: absolute;
+  right: 32rpx;
+  display: flex;
+  align-items: center;
+  gap: 32rpx; /* space-x-4 */
+}
+
+.pl-nav-icon-sm {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+/* Body Layout */
+.pl-body {
+  flex: 1;
+  height: 0; /* Fill remaining vertical space */
+  display: flex;
+}
+
+/* Sidebar */
+.pl-sidebar {
+  width: 192rpx; /* w-24 = 96px = 192rpx */
+  background: #f9fafb; /* category-sidebar-bg approx white/gray mix, ui2 uses white for active, bg-gray-50 for others usually? 
+                          ui2: <div class="w-24 bg-white h-full ..."> but active logic might differ. 
+                          ui2 css: .category-sidebar-bg { background-color: #f9f9f9; } 
+                          Let's use #ffffff for base and style items. 
+                          Actually ui2 HTML: <div class="w-24 bg-white ..."> 
+                          Wait, standard sidebar is often gray, active white. 
+                          ui2 sidebar code: class="w-24 bg-white ..." 
+                          Let's stick to ui2 HTML classes: bg-white. */
+  background: #ffffff; 
+  height: 100%;
+  border-right: 1rpx solid #f3f4f6; /* border-r border-gray-100 (implied separator) */
+}
+
+.category-item {
+  padding: 32rpx 16rpx; /* py-4 px-2 */
+  font-size: 24rpx; /* text-xs */
+  text-align: center;
+  color: #6b7280; /* text-gray-500 */
+  cursor: pointer;
+  transition: color 0.2s;
+  position: relative;
+}
+
+.category-item.active {
+  background: #ffffff; /* bg-white */
+  color: #000000; /* text-black */
+  font-weight: 600; /* font-semibold */
+}
+
+.category-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6rpx; /* 3px */
+  height: 32rpx; /* 16px */
+  background-color: #000000; /* bg-black */
+}
+
+/* Content Area */
+.pl-content {
+  flex: 1;
+  background: #f9fafb; /* bg-gray-50 */
+  height: 100%;
+  padding: 32rpx; /* p-4 */
+  box-sizing: border-box;
+}
+
+.pl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* grid-cols-2 */
+  gap: 32rpx; /* gap-4 */
+  padding-bottom: 40rpx;
+}
+
+.pl-grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* cursor-pointer hover:opacity-80 transition-opacity */
+}
+
+.pl-item-img-box {
+  width: 100%;
+  /* 微信小程序 WXSS 对 aspect-ratio 支持不好，这里改为固定高度，保证图片区域可见 */
+  height: 260rpx;
+  background: #e5e7eb; /* bg-gray-200 */
+  margin-bottom: 24rpx; /* mb-3 */
+  overflow: hidden;
+}
+
+.pl-item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pl-item-text {
+  font-size: 24rpx; /* text-xs */
+  color: #1f2937; /* text-gray-800 */
+  font-weight: 500; /* font-medium */
+  text-align: center;
+}
+
+.pl-item-price {
+    font-size: 24rpx;
+    font-weight: bold;
+    margin-top: 8rpx;
+}
+
+.pl-empty {
+    grid-column: span 2;
+    text-align: center;
+    color: #9ca3af;
+    margin-top: 100rpx;
+    font-size: 28rpx;
+}
+
+/* Tabbar reuse */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 110rpx;
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #ffffff;
+  border-top: 1rpx solid #e5e7eb;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 50;
+}
+
+.tabbar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.tabbar-icon {
+  width: 48rpx;
+  height: 48rpx;
+  margin-bottom: 8rpx;
+}
+
+.tabbar-icon-img {
+  width: 100%;
+  height: 100%;
+}
+
+.tabbar-item text {
+  font-size: 20rpx;
+  color: #9ca3af;
+}
+
+.tabbar-item-active text {
+  color: #000000;
+}

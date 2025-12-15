@@ -1,0 +1,136 @@
+/** address-edit.wxss **/
+
+.address-edit-root {
+  padding: 0 24rpx 24rpx;
+  background: #f9fafb;
+}
+
+.ae-nav-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 30;
+  padding: 0 24rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+}
+
+.ae-nav-back {
+  display: inline-flex;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(15, 23, 42, 0.7);
+  color: #ffffff;
+  font-size: 26rpx;
+}
+
+.ae-nav-back-icon {
+  font-size: 28rpx;
+}
+
+.ae-nav-title {
+  margin-left: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.ae-scroll {
+  height: 100vh;
+  padding-top: 88rpx;
+  box-sizing: border-box;
+}
+
+.ae-form {
+  margin-top: 16rpx;
+}
+
+.ae-field {
+  margin-bottom: 20rpx;
+  padding: 20rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+  box-shadow: 0 6rpx 16rpx rgba(15, 23, 42, 0.06);
+}
+
+.ae-field-inline {
+  display: flex;
+  align-items: center;
+}
+
+.ae-label {
+  margin-bottom: 8rpx;
+  font-size: 26rpx;
+  color: #111827;
+}
+
+.ae-field-inline .ae-label {
+  margin-bottom: 0;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.ae-input {
+  flex: 1;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  background: #f3f4f6;
+  font-size: 26rpx;
+}
+
+.ae-textarea {
+  width: 100%;
+  min-height: 140rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  background: #f3f4f6;
+  font-size: 26rpx;
+}
+
+.ae-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ae-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16rpx 24rpx 32rpx;
+  background: #f9fafb;
+  box-shadow: 0 -4rpx 12rpx rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+}
+
+.ae-save-btn {
+  flex: 1;
+  height: 80rpx;
+  border-radius: 999rpx;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ae-delete-btn {
+  margin-left: 16rpx;
+  width: 120rpx;
+  height: 80rpx;
+  border-radius: 999rpx;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+

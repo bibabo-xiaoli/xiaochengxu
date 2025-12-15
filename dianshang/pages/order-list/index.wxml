@@ -1,0 +1,88 @@
+<!-- order-list.wxml -->
+<view class="order-list-root page-root">
+  <!-- 自定义导航栏 (固定顶部) -->
+  <view class="ol-nav-bar">
+    <view class="ol-nav-back" bindtap="goBack">
+      <text class="ol-nav-back-icon">←</text>
+    </view>
+    <text class="ol-nav-title">我的订单</text>
+  </view>
+
+  <!-- 顶部状态 Tab (sticky) -->
+  <view class="ol-tabs">
+    <block wx:for="{{tabs}}" wx:key="key">
+      <view
+        class="ol-tab {{item.key === activeStatus ? 'ol-tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onTabTap"
+      >
+        {{item.label}}
+      </view>
+    </block>
+  </view>
+
+  <!-- 订单列表内容 -->
+  <scroll-view class="ol-scroll" scroll-y="true" bindscrolltolower="onReachBottom" refresher-enabled="{{true}}" bindrefresherrefresh="onPullDownRefresh" refresher-triggered="{{isLoading}}">
+    <view class="ol-list" wx:if="{{orders && orders.length}}">
+      <block wx:for="{{orders}}" wx:key="id">
+        <view class="ol-item" data-id="{{item.id}}" bindtap="onOrderTap">
+          <!-- 订单头部: 日期/单号 + 状态 -->
+          <view class="ol-item-header">
+            <text class="ol-date-text">{{item.created_at || item.createdAt || '2023-01-01'}}</text>
+            <text class="ol-status {{item.status === 'pending' ? 'text-red' : ''}}">
+              {{item.status === 'pending' ? '待付款' :
+                item.status === 'paid' ? '待发货' :
+                item.status === 'shipped' ? '待收货' :
+                item.status === 'completed' ? '已完成' :
+                item.status === 'cancelled' ? '已取消' : ''}}
+            </text>
+          </view>
+
+          <!-- 订单商品 (单商品展示，多商品可扩展) -->
+          <view class="ol-item-body">
+            <!-- 使用真实订单中的商品图片，如果没有就留空，不再使用 Unsplash 占位图 -->
+            <image class="ol-goods-img" src="{{item.first_product_img || item.firstProductImg || ''}}" mode="aspectFill"></image>
+            <view class="ol-goods-info">
+              <view>
+                <text class="ol-goods-name">{{item.first_product_name || item.firstProductName || '商品名称'}}</text>
+                <text class="ol-goods-spec">{{item.first_product_spec || '默认规格'}}</text>
+              </view>
+              <view class="ol-price-row">
+                <text class="ol-price">¥{{item.final_amount || item.pay_amount || item.total_amount || '0.00'}}</text>
+                <text class="ol-qty">x{{item.total_quantity || item.totalQuantity || 1}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 底部操作按钮 -->
+          <view class="ol-actions">
+            <!-- 待付款 -->
+            <block wx:if="{{item.status === 'pending'}}">
+              <view class="ol-btn ol-btn-secondary" catchtap="onCancelTap" data-id="{{item.id}}">取消订单</view>
+              <view class="ol-btn ol-btn-primary" catchtap="onPayTap" data-id="{{item.id}}" data-amount="{{item.final_amount || item.pay_amount || item.total_amount || 0}}">立即支付</view>
+            </block>
+            <!-- 待发货 -->
+            <block wx:elif="{{item.status === 'paid'}}">
+              <view class="ol-btn ol-btn-secondary" catchtap="onRemindTap" data-id="{{item.id}}">提醒发货</view>
+            </block>
+            <!-- 待收货 -->
+            <block wx:elif="{{item.status === 'shipped'}}">
+              <view class="ol-btn ol-btn-secondary" catchtap="onLogisticsTap" data-id="{{item.id}}">查看物流</view>
+              <view class="ol-btn ol-btn-primary" catchtap="onConfirmReceiveTap" data-id="{{item.id}}">确认收货</view>
+            </block>
+            <!-- 其他 (已完成/已取消) -->
+            <block wx:else>
+              <view class="ol-btn ol-btn-secondary" catchtap="onInvoiceTap" data-id="{{item.id}}">查看发票</view>
+              <view class="ol-btn ol-btn-primary" catchtap="onBuyAgainTap" data-id="{{item.id}}">再次购买</view>
+            </block>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="ol-empty" wx:elif="{{!isLoading && !orders.length}}">
+      <text class="ol-empty-text">暂无相关订单</text>
+    </view>
+  </scroll-view>
+</view>

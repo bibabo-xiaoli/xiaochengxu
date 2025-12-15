@@ -1,0 +1,157 @@
+<view class="container">
+  <!-- Banner Section -->
+  <view class="banner-section">
+    <image class="banner-image" src="https://via.placeholder.com/750x400/ff4d4f/ffffff?text=Double12+Sales" mode="widthFix"></image>
+    <view class="banner-info">
+      <view class="time-range">12/10 — 12/16</view>
+    </view>
+  </view>
+
+  <!-- Service Bar -->
+  <view class="service-bar">
+    <view class="service-notice">
+      <text class="notice-icon">📢</text>
+      <text>平台资质公示</text>
+      <text class="notice-arrow">这去了解 ></text>
+    </view>
+    <view class="service-tags">
+      <view class="service-tag">
+        <text class="tag-icon">🎁</text>
+        <text>会员专享优惠</text>
+      </view>
+      <view class="service-divider">|</view>
+      <view class="service-tag">
+        <text class="tag-icon">🌐</text>
+        <text>全球品牌严选</text>
+      </view>
+      <view class="service-divider">|</view>
+      <view class="service-tag">
+        <text class="tag-icon">🛡️</text>
+        <text>正品品质保障</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Activity Zone -->
+  <view class="activity-zone">
+    <view class="section-title">
+      <view class="title-line"></view>
+      <text>活动专区</text>
+      <view class="title-line"></view>
+    </view>
+    
+    <view class="category-grid">
+      <view class="category-item" wx:for="{{categories}}" wx:key="id">
+        <view class="category-content">
+          <text class="category-name">{{item.name}}</text>
+          <text class="category-sub">{{item.enName}}</text>
+          <button class="category-btn">点击进入</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Activity Theme Section -->
+  <view class="theme-section">
+    <view class="section-header-left">
+      <text class="theme-title">活动主题专场</text>
+    </view>
+  </view>
+
+  <!-- Product Sections -->
+  <!-- 1. 口碑生活专区 -->
+  <view class="product-section">
+    <view class="section-header-center">
+      <text class="quote">“</text>
+      <text class="section-name">口碑生活专区</text>
+      <text class="quote">”</text>
+      <view class="section-desc">人气好货限时秒杀</view>
+    </view>
+
+    <!-- Large Featured Product -->
+    <view class="featured-product" wx:if="{{featuredProduct}}">
+      <view class="countdown-bar">
+        <text class="save-tag">立省 {{featuredProduct.saveAmount}}</text>
+        <text class="timer">距结束 {{featuredProduct.countdown}}</text>
+      </view>
+      <view class="featured-images">
+        <image class="f-img-main" src="{{featuredProduct.mainImage}}" mode="aspectFill"></image>
+        <view class="f-img-sub-list">
+          <image class="f-img-sub" wx:for="{{featuredProduct.subImages}}" wx:key="*this" src="{{item}}" mode="aspectFill"></image>
+        </view>
+      </view>
+      <view class="featured-info">
+        <view class="f-title">{{featuredProduct.title}}</view>
+        <view class="f-desc">{{featuredProduct.desc}}</view>
+        <view class="progress-bar">
+          <view class="progress-inner" style="width: {{featuredProduct.soldPercent}}%;"></view>
+        </view>
+        <view class="f-bottom">
+          <view class="price-box">
+            <text class="price-symbol">¥</text>
+            <text class="price-int">{{featuredProduct.priceInt}}</text>
+            <text class="price-decimal" wx:if="{{featuredProduct.priceDecimal}}">.{{featuredProduct.priceDecimal}}</text>
+            <text class="price-start">起</text>
+            <text class="original-price">¥{{featuredProduct.originalPrice}}起</text>
+          </view>
+          <view class="sold-count">已抢{{featuredProduct.soldCount}}件</view>
+          <button class="buy-btn">立即抢购</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- Product Grid -->
+    <view class="product-grid">
+      <view class="product-card" wx:for="{{lifeProducts}}" wx:key="id">
+        <image class="p-img" src="{{item.image}}" mode="aspectFill"></image>
+        <view class="p-info">
+          <view class="p-title">{{item.title}}</view>
+          <view class="p-tags">
+            <text class="p-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+          </view>
+          <view class="p-bottom">
+            <view class="p-price">
+              <text class="symbol">¥</text>
+              <text class="num">{{item.price}}</text>
+              <text class="start" wx:if="{{item.isStart}}">起</text>
+            </view>
+            <view class="p-origin">¥{{item.originalPrice}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 服饰专区 -->
+  <view class="product-section">
+    <view class="section-header-center">
+      <text class="quote">“</text>
+      <text class="section-name">服饰专区</text>
+      <text class="quote">”</text>
+      <view class="section-desc">焕新你的衣橱</view>
+    </view>
+
+    <!-- Fashion Product Grid -->
+    <view class="product-grid">
+      <view class="product-card" wx:for="{{fashionProducts}}" wx:key="id">
+        <view class="more-style-tag">MORE STYLES <text class="small">更多款式</text></view>
+        <image class="p-img" src="{{item.image}}" mode="aspectFill"></image>
+        <view class="p-info">
+          <view class="p-title">{{item.title}}</view>
+          <view class="p-tags">
+            <text class="p-tag red" wx:if="{{item.tag}}">{{item.tag}}</text>
+          </view>
+          <view class="p-bottom">
+            <view class="p-price red">
+              <text class="symbol">¥</text>
+              <text class="num">{{item.price}}</text>
+              <text class="start">起</text>
+            </view>
+            <view class="p-origin">¥{{item.originalPrice}}起</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

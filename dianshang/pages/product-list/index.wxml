@@ -1,0 +1,107 @@
+<!-- product-list.wxml -->
+<view class="product-list-root page-root">
+  <view class="status-bar-placeholder" style="height: {{statusBarHeight}}px;"></view>
+
+  <!-- 顶部 Header (自定义) -->
+  <view class="pl-header-bar">
+    <view class="pl-header-content">
+       <!-- 左侧返回图标 (ui2 虽然没有明显的返回，但有一个左chevron，这里保留以备不时之需，或改为无) -->
+       <!-- ui2 截图显示了左侧 chevron-left -->
+       <view class="pl-nav-back" bindtap="goHome">
+          <image class="pl-nav-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwb2x5bGluZSBwb2ludHM9IjE1IDE4IDkgMTIgMTUgNiI+PC9wb2x5bGluZT48L3N2Zz4=" mode="aspectFit"></image>
+       </view>
+       
+       <text class="pl-header-title">惠捷购</text>
+
+       <!-- 右侧更多图标 (menu/ellipsis) -->
+       <view class="pl-nav-menu">
+          <image class="pl-nav-icon-sm" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxMTE4MjciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxIiAvPjxjaXJjbGUgY3g9IjE5IiBjeT0iMTIiIHI9IjEiIC8+PGNpcmNsZSBjeD0iNSIgY3k9IjEyIiByPSIxIiAvPjwvc3ZnPg==" mode="aspectFit"></image>
+       </view>
+    </view>
+  </view>
+
+  <!-- 页面主体：侧边栏 + 内容区 -->
+  <view class="pl-body">
+    <!-- 左侧侧边栏 -->
+    <scroll-view class="pl-sidebar" scroll-y="true">
+      <block wx:for="{{categories}}" wx:key="id">
+        <view 
+          class="category-item {{index === activeCategoryIndex ? 'active' : ''}}"
+          bindtap="onCategoryTap"
+          data-index="{{index}}"
+        >
+          {{item.name}}
+        </view>
+      </block>
+    </scroll-view>
+
+    <!-- 右侧内容区 -->
+    <scroll-view class="pl-content" scroll-y="true">
+      <view class="pl-grid">
+         <!-- ui2 逻辑：这里显示当前一级分类下的子分类列表 -->
+         <!-- 如果后台数据 subcategories 存在，则显示子分类 -->
+         <!-- 如果是 subCategories 数组结构 (name, img) -->
+         <block wx:if="{{currentSubCategories && currentSubCategories.length}}">
+	         <block wx:for="{{currentSubCategories}}" wx:key="name">
+	               <view
+	                 class="pl-grid-item"
+	                 bindtap="onSubCategoryTap"
+	                 data-id="{{item.id}}"
+	                 data-name="{{item.name}}"
+	               >
+	                   <view class="pl-item-img-box">
+	                       <image class="pl-item-img" src="{{item.image || item.img}}" mode="aspectFill"></image>
+	                   </view>
+	                   <text class="pl-item-text">{{item.name}}</text>
+	               </view>
+	            </block>
+	        </block>
+         <!-- 如果没有子分类，可能显示商品，保留原逻辑作为 fallback -->
+         <block wx:elif="{{products && products.length}}">
+             <block wx:for="{{products}}" wx:key="id">
+                <view class="pl-grid-item" bindtap="onProductTap" data-id="{{item.id}}">
+                    <view class="pl-item-img-box">
+                        <image class="pl-item-img" src="{{item.image}}" mode="aspectFill"></image>
+                    </view>
+                    <text class="pl-item-text">{{item.name}}</text>
+                     <text class="pl-item-price">¥{{item.price}}</text>
+                </view>
+             </block>
+         </block>
+         <!-- 空状态 -->
+         <block wx:else>
+            <view class="pl-empty">暂无分类数据</view>
+         </block>
+      </view>
+      <view style="height: 120rpx;"></view> <!-- 底部垫高 -->
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 底部导航 -->
+<view class="tabbar">
+  <view class="tabbar-item" bindtap="goHome">
+    <view class="tabbar-icon">
+      <image class="tabbar-icon-img" src="/assets/tabbar-home.svg" mode="aspectFit" />
+    </view>
+    <text>首页</text>
+  </view>
+  <view class="tabbar-item tabbar-item-active" bindtap="goToProductList">
+    <view class="tabbar-icon tabbar-icon-active">
+      <image class="tabbar-icon-img" src="/assets/tabbar-category-active.svg" mode="aspectFit" />
+    </view>
+    <text>分类</text>
+  </view>
+  <view class="tabbar-item" bindtap="goToCart">
+    <view class="tabbar-icon">
+      <image class="tabbar-icon-img" src="/assets/tabbar-cart.svg" mode="aspectFit" />
+    </view>
+    <text>购物车</text>
+  </view>
+  <view class="tabbar-item" bindtap="goToProfile">
+    <view class="tabbar-icon">
+      <image class="tabbar-icon-img" src="/assets/tabbar-profile.svg" mode="aspectFit" />
+    </view>
+    <text>我的</text>
+  </view>
+</view>

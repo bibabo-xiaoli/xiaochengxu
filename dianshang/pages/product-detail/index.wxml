@@ -1,0 +1,78 @@
+<!-- product-detail.wxml -->
+<view class="product-detail-root page-root">
+  <view class="status-bar-placeholder" style="height: {{statusBarHeight}}px;"></view>
+
+  <view class="pd-nav-bar">
+    <view class="pd-nav-back" bindtap="goBack">
+      <text class="pd-nav-back-icon">←</text>
+    </view>
+  </view>
+
+  <scroll-view class="pd-scroll" scroll-y="true" show-scrollbar="false">
+    <view wx:if="{{product}}" class="pd-content">
+      <view class="pd-hero">
+        <image class="pd-image" src="{{product.images[0]}}" mode="aspectFill"></image>
+      </view>
+
+      <view class="pd-main card">
+        <view class="pd-price-row">
+          <view class="pd-price-main">
+            <text class="pd-price">¥{{product.price}}</text>
+            <text
+              wx:if="{{product.original_price && product.original_price > product.price}}"
+              class="pd-price-original"
+            >¥{{product.original_price}}</text>
+          </view>
+          <text class="pd-sales">销量 {{product.sales}}</text>
+        </view>
+
+        <view class="pd-title">{{product.name}}</view>
+        <view class="pd-subtitle">{{product.description}}</view>
+
+        <view class="pd-meta-row">
+          <text class="pd-meta-item">库存：{{product.stock}}{{product.unit}}</text>
+          <text class="pd-meta-item" wx:if="{{product.category_name}}">分类：{{product.category_name}}</text>
+        </view>
+
+        <view class="pd-section pd-brief">
+          <view class="pd-section-row">
+            <text class="pd-section-label">保障</text>
+            <text class="pd-section-value">假一赔四 · 极速退款 · 七天无理由</text>
+          </view>
+          <view class="pd-section-row">
+            <text class="pd-section-label">参数</text>
+            <text class="pd-section-value">品牌 · 规格 · 材质</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="pd-section">
+        <view class="pd-section-title">商品详情</view>
+        <view class="pd-detail-text">
+          <rich-text wx:if="{{detailHtml}}" nodes="{{detailHtml}}"></rich-text>
+          <text wx:else>暂无商品详情</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!product && !isLoading && hasError}}" class="pd-empty">
+      <text>商品不存在或已下架</text>
+    </view>
+  </scroll-view>
+
+  <view class="pd-bottom-bar">
+    <view class="pd-bottom-left">
+      <view class="pd-bottom-item">
+        <text class="pd-bottom-label">店铺</text>
+      </view>
+      <view class="pd-bottom-item pd-bottom-cart" bindtap="onGoCartTap">
+        <text class="pd-bottom-label">购物车</text>
+        <text class="pd-bottom-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</text>
+      </view>
+    </view>
+    <view class="pd-bottom-right">
+      <view class="pd-cart-btn" bindtap="onAddToCartTap">加入购物车</view>
+      <view class="pd-buy-btn" bindtap="onBuyTap">立即购买</view>
+    </view>
+  </view>
+</view>

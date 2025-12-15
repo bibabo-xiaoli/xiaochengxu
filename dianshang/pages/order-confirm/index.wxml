@@ -1,0 +1,144 @@
+<!-- order-confirm.wxml -->
+<view class="order-confirm-root page-root">
+  <view class="status-bar-placeholder" style="height: {{statusBarHeight}}px;"></view>
+  <view class="oc-nav-bar">
+    <view class="oc-nav-back" bindtap="goBack">
+      <text class="oc-nav-back-icon">＜</text>
+    </view>
+    <view class="oc-nav-title">确认订单</view>
+  </view>
+
+  <!-- 内容区域：支持单件立即购买和购物车多商品两种入口 -->
+  <view wx:if="{{(product && !fromCart) || (items.length && fromCart)}}" class="oc-content">
+    <!-- 收货地址：复刻 ui2 顶部地址卡片 -->
+    <view class="oc-address-card card" bindtap="onChooseAddressTap">
+      <view class="oc-address-card-main">
+        <view class="oc-address-icon"></view>
+        <view class="oc-address-info">
+          <block wx:if="{{shippingName}}">
+            <view class="oc-address-name-row">
+              <text class="oc-address-name">{{shippingName}}</text>
+              <text class="oc-address-phone">{{shippingPhone}}</text>
+            </view>
+            <view class="oc-address-text">
+              <text>{{shippingDetail}}</text>
+            </view>
+          </block>
+          <block wx:else>
+            <view class="oc-address-empty-title">请选择收货地址</view>
+            <view class="oc-address-empty-sub">点击选择收货地址</view>
+          </block>
+        </view>
+      </view>
+      <view class="oc-address-arrow"></view>
+    </view>
+
+    <!-- 商品信息：复刻 ui2 商品信息卡片 -->
+    <view class="oc-section card">
+      <view class="oc-section-title">商品信息</view>
+
+      <!-- 单件立即购买：展示商品卡片 + 数量选择 -->
+      <view wx:if="{{!fromCart && product}}" class="oc-product">
+        <view class="oc-product-main">
+          <image class="oc-product-image" src="{{product.images[0]}}" mode="aspectFill"></image>
+          <view class="oc-product-info">
+            <view class="oc-product-name">{{product.name}}</view>
+            <view class="oc-product-meta">
+              <text class="oc-product-price">¥{{product.price}}</text>
+              <text class="oc-product-stock">库存：{{product.stock}}{{product.unit}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="oc-qty-row">
+          <text class="oc-qty-label">购买数量</text>
+          <view class="oc-qty-ctrl">
+            <view class="oc-qty-btn" bindtap="onQuantityMinus">-</view>
+            <input
+              class="oc-qty-input"
+              type="number"
+              value="{{quantity}}"
+              bindinput="onQuantityInput"
+            />
+            <view class="oc-qty-btn" bindtap="onQuantityPlus">+</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 购物车结算：只读展示多件商品列表 -->
+      <view wx:if="{{fromCart && items.length}}" class="oc-cart-list">
+        <block wx:for="{{items}}" wx:key="productId">
+          <view class="oc-cart-item-row">
+            <image class="oc-product-image" src="{{item.productImage}}" mode="aspectFill"></image>
+            <view class="oc-product-info">
+              <view class="oc-product-name">{{item.productName}}</view>
+              <view class="oc-product-meta">
+                <text class="oc-product-price">¥{{item.price}}</text>
+                <text class="oc-product-stock">x{{item.quantity}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 配送方式：目前展示为静态文案，功能保持不变 -->
+    <view class="oc-section card">
+      <view class="oc-shipping-row">
+        <text class="oc-shipping-label">配送方式</text>
+        <view class="oc-shipping-right">
+          <text class="oc-shipping-text">普通快递</text>
+          <text class="oc-shipping-arrow"></text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 订单备注：复刻 ui2 布局 -->
+    <view class="oc-section card">
+      <view class="oc-remark-row">
+        <text class="oc-remark-label">订单备注</text>
+        <textarea
+          class="oc-remark"
+          placeholder="选填，可填写特殊要求"
+          value="{{remark}}"
+          bindinput="onRemarkInput"
+        ></textarea>
+      </view>
+    </view>
+
+    <!-- 价格明细：复刻 ui2 价格明细卡片，金额沿用 totalAmount -->
+    <view class="oc-section card">
+      <view class="oc-price-list">
+        <view class="oc-price-row">
+          <text class="oc-price-label">商品总价</text>
+          <text class="oc-price-value">¥{{totalAmount}}</text>
+        </view>
+        <view class="oc-price-row">
+          <text class="oc-price-label">运费</text>
+          <text class="oc-price-value">免运费</text>
+        </view>
+        <view class="oc-price-row oc-price-row-total">
+          <text class="oc-price-total-label">实付</text>
+          <text class="oc-price-total-value">¥{{totalAmount}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态：既没有单件商品，也没有购物车传入的 items -->
+  <view wx:if="{{!product && !items.length}}" class="oc-empty">
+    <text>商品信息加载中或已下架</text>
+  </view>
+
+  <view class="oc-bottom-bar">
+    <view class="oc-bottom-left">
+      <view class="oc-bottom-total-label">实付</view>
+      <view class="oc-bottom-total">
+        <text class="oc-bottom-price">¥{{totalAmount}}</text>
+      </view>
+    </view>
+    <view class="oc-bottom-right">
+      <view class="oc-submit-btn" bindtap="onSubmitOrder">提交订单</view>
+    </view>
+  </view>
+</view>
